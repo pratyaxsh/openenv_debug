@@ -6,6 +6,7 @@ from openenv.core.env_server.interfaces import Environment
 from openenv.core.env_server.types import EnvironmentMetadata
 
 try:
+    from ..debug_tasks import DebugTaskType
     from ..core import (
         DEFAULT_DEBUG_ENVIORNMENT_CONFIG,
         DebugEnviornmentActionManager,
@@ -20,6 +21,7 @@ try:
         DebugEnviornmentState,
     )
 except ImportError:  # pragma: no cover
+    from debug_tasks import DebugTaskType
     from core import (
         DEFAULT_DEBUG_ENVIORNMENT_CONFIG,
         DebugEnviornmentActionManager,
@@ -64,6 +66,7 @@ class DebugEnviornment(
         bug_location: int | None = None,
         source_code: str | None = None,
         expected_output: str | None = None,
+        grader: str | DebugTaskType | None = None,
         **_: object,
     ) -> DebugEnviornmentObservation:
         del seed
@@ -73,6 +76,7 @@ class DebugEnviornment(
             bug_location=bug_location,
             source_code=source_code,
             expected_output=expected_output,
+            grader=grader,
             episode_id=episode_id,
         )
         return self._observation_manager.build(

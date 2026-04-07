@@ -7,9 +7,10 @@ import textwrap
 import pytest
 
 from core.config import DebugEnviornmentConfig, ExecutionConfig
+from debug_tasks import DebugTaskType, get_debug_task_preset
 from models import DebugEnviornmentAction
 from server.debug_enviornment import DebugEnviornment
-from ui.gradio_ui import render_code_view
+from ui.gradio_ui import render_code_view, resolve_preset_task_inputs
 
 
 def _line_number(source_code: str, snippet: str) -> int:
@@ -91,6 +92,78 @@ def test_reset_exposes_expected_and_actual_output(sample_program):
         assert env.state.actual_output == observation.actual_output
     finally:
         env.close()
+
+
+@pytest.mark.parametrize("task_type", list(DebugTaskType))
+def test_reset_accepts_preset_grader(task_type):
+    preset = get_debug_task_preset(task_type)
+    env = DebugEnviornment()
+    try:
+        observation = env.reset(grader=task_type)
+        state = env.state
+
+        assert state.file_path == preset.file_path
+        assert state.entry_point == preset.entry_point
+        assert state.bug_location == preset.bug_location
+        assert state.expected_output == preset.expected_output
+        assert preset.source_code == state.source_code
+        assert observation.expected_output == preset.expected_output
+        assert observation.actual_output == state.actual_output
+        assert observation.current_function.name == preset.entry_point
+    finally:
+        env.close()
+
+
+def test_explicit_reset_values_override_preset_defaults(sample_program):
+    env = DebugEnviornment()
+    try:
+        observation = env.reset(
+            grader=DebugTaskType.EASY,
+            source_code=sample_program["source_code"],
+            entry_point="main",
+            bug_location=sample_program["bug_line"],
+            expected_output="override",
+        )
+        assert observation.expected_output == "override"
+        assert env.state.bug_location == sample_program["bug_line"]
+        assert env.state.source_code == sample_program["source_code"]
+    finally:
+        env.close()
+
+
+def test_resolve_preset_task_inputs_populates_ui_fields():
+    preset = get_debug_task_preset(DebugTaskType.MEDIUM)
+
+    resolved = resolve_preset_task_inputs(
+        "medium",
+        current_file_path="",
+        current_source_code="",
+        current_entry_point="",
+        current_bug_location=None,
+        current_expected_output="",
+    )
+
+    assert resolved == (
+        preset.file_path,
+        preset.source_code,
+        preset.entry_point,
+        preset.bug_location,
+        preset.expected_output,
+    )
+
+
+def test_resolve_preset_task_inputs_preserves_manual_values_for_custom():
+    manual_values = (
+        "/tmp/sample.py",
+        "print('hello')\n",
+        "main",
+        7.0,
+        "stdout:\nhello",
+    )
+
+    resolved = resolve_preset_task_inputs("custom", *manual_values)
+
+    assert resolved == manual_values
 
 
 def test_break_continue_print_and_remove_break_work(sample_program):

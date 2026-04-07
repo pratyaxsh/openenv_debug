@@ -11,9 +11,11 @@ import gradio as gr
 
 try:
     from ..core import DEFAULT_DEBUG_ENVIORNMENT_CONFIG
+    from ..debug_tasks import get_debug_task_preset, list_debug_task_types
     from ..models import DebugEnviornmentAction, DebugEnviornmentObservation
 except ImportError:  # pragma: no cover
     from core import DEFAULT_DEBUG_ENVIORNMENT_CONFIG
+    from debug_tasks import get_debug_task_preset, list_debug_task_types
     from models import DebugEnviornmentAction, DebugEnviornmentObservation
 
 
@@ -69,6 +71,7 @@ _CODE_VIEW_STYLE = """
 """
 
 _NUMBERED_LINE_PATTERN = re.compile(r"^\s*(\d+)\.\s?(.*)$")
+_CUSTOM_PRESET_TASK = "custom"
 
 
 def render_code_view(
@@ -123,6 +126,35 @@ def _parse_display_line(raw_line: str, fallback_line_number: int) -> tuple[int, 
     return fallback_line_number, raw_line
 
 
+def resolve_preset_task_inputs(
+    grader: str | None,
+    current_file_path: str,
+    current_source_code: str,
+    current_entry_point: str,
+    current_bug_location: float | None,
+    current_expected_output: str,
+) -> tuple[str, str, str, float | None, str]:
+    """Populate UI inputs from a preset task without disturbing manual mode."""
+    normalized_grader = _normalize_preset_task(grader)
+    if normalized_grader is None:
+        return (
+            current_file_path,
+            current_source_code,
+            current_entry_point,
+            current_bug_location,
+            current_expected_output,
+        )
+
+    preset = get_debug_task_preset(normalized_grader)
+    return (
+        preset.file_path,
+        preset.source_code,
+        preset.entry_point,
+        preset.bug_location,
+        preset.expected_output,
+    )
+
+
 def build_debug_enviornment_ui(
     web_manager,
     action_fields,
@@ -140,6 +172,9 @@ def build_debug_enviornment_ui(
     default_file_path, default_source_code, default_entry_point, default_bug_line = (
         _get_default_program_inputs(ui_config)
     )
+    preset_task_choices = [_CUSTOM_PRESET_TASK] + [
+        task_type.value for task_type in list_debug_task_types()
+    ]
 
     def load_source_from_path(file_path: str) -> str:
         if not file_path.strip():
@@ -148,6 +183,7 @@ def build_debug_enviornment_ui(
             return source_file.read()
 
     def reset_environment(
+        grader: str | None,
         file_path: str,
         source_code: str,
         entry_point: str,
@@ -161,6 +197,7 @@ def build_debug_enviornment_ui(
                 entry_point=entry_point.strip() or None,
                 bug_location=int(bug_location) if bug_location is not None else None,
                 expected_output=expected_output,
+                grader=_normalize_preset_task(grader),
             )
             return _build_ui_outputs(env, observation)
         except Exception as exc:  # pragma: no cover - exercised through integration
@@ -211,6 +248,11 @@ def build_debug_enviornment_ui(
 
         with gr.Row():
             with gr.Column(scale=2):
+                preset_task_dropdown = gr.Dropdown(
+                    label="Preset Task",
+                    choices=preset_task_choices,
+                    value=_CUSTOM_PRESET_TASK,
+                )
                 file_path_box = gr.Textbox(
                     label="Python File Path",
                     placeholder="/path/to/program.py",
@@ -290,6 +332,24 @@ def build_debug_enviornment_ui(
             inputs=file_path_box,
             outputs=code_editor,
         )
+        preset_task_dropdown.change(
+            resolve_preset_task_inputs,
+            inputs=[
+                preset_task_dropdown,
+                file_path_box,
+                code_editor,
+                entry_point_box,
+                bug_location_box,
+                expected_output_box,
+            ],
+            outputs=[
+                file_path_box,
+                code_editor,
+                entry_point_box,
+                bug_location_box,
+                expected_output_box,
+            ],
+        )
         load_button.click(
             load_source_from_path,
             inputs=file_path_box,
@@ -298,6 +358,7 @@ def build_debug_enviornment_ui(
         reset_button.click(
             reset_environment,
             inputs=[
+                preset_task_dropdown,
                 file_path_box,
                 code_editor,
                 entry_point_box,
@@ -360,6 +421,13 @@ def _get_default_program_inputs(ui_config):
         ui_config.default_sample_entry_point,
         ui_config.default_sample_bug_line,
     )
+
+
+def _normalize_preset_task(grader: str | None) -> str | None:
+    normalized = (grader or "").strip().lower()
+    if not normalized or normalized == _CUSTOM_PRESET_TASK:
+        return None
+    return normalized
 
 
 def _build_ui_outputs(env, observation: DebugEnviornmentObservation):

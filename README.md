@@ -26,16 +26,13 @@ Use the async client and pass the program inputs through `reset()`:
 ```python
 import asyncio
 
-from dbg_env import DebugEnviornmentAction, DebugEnviornmentClient
+from dbg_env import DebugEnviornmentAction, DebugEnviornmentClient, DebugTaskType
 
 
 async def main() -> None:
     async with DebugEnviornmentClient(base_url="http://localhost:8000") as env:
         reset_result = await env.reset(
-            file_path="examples/buggy_program.py",
-            entry_point="main",
-            bug_location=14,
-            expected_output="The program should return a valid profile dict and not raise an exception.",
+            grader=DebugTaskType.EASY,
         )
         print(reset_result.observation.current_function.numbered_source)
         print(reset_result.observation.actual_output)
@@ -100,6 +97,7 @@ HF_TOKEN=... \
 
 The custom Gradio tab at `/web` includes:
 
+- A preset-task dropdown for `easy`, `medium`, and `hard`
 - File-path loading into a code editor
 - Inputs for entry point and hidden bug location
 - An optional expected-output box and an auto-generated actual-output preview
@@ -110,6 +108,8 @@ The custom Gradio tab at `/web` includes:
 
 `reset()` accepts:
 
+- `grader`: optional preset task identifier such as `DebugTaskType.EASY`,
+  `DebugTaskType.MEDIUM`, or `DebugTaskType.HARD`
 - `file_path`: Python file to debug
 - `entry_point`: function name where execution starts
 - `bug_location`: hidden buggy line number
@@ -117,6 +117,10 @@ The custom Gradio tab at `/web` includes:
   executes a temporary copy without mutating the original file
 - `expected_output`: optional description of the correct output/behavior; this is
   surfaced to the agent in the observation
+
+If `grader` is provided, the environment fills in the preset task's file path,
+source code, entry point, bug location, and expected output for you. Any explicit
+reset arguments you pass still override the preset values.
 
 After `reset()`, the observation also includes:
 

@@ -5,6 +5,7 @@ from __future__ import annotations
 from uuid import uuid4
 
 try:
+    from ..debug_tasks import DebugTaskType, get_debug_task_preset
     from ..models import DebugEnviornmentState, DebugFunctionNode, DebugRuntimeState
     from .config import DebugEnviornmentConfig
     from .debug_state_handler import DebugEnviornmentDebugStateHandler
@@ -21,6 +22,7 @@ try:
     from .program_analyzer import DebugEnviornmentProgramAnalyzer
     from .source_manager import DebugEnviornmentSourceManager
 except ImportError:  # pragma: no cover
+    from debug_tasks import DebugTaskType, get_debug_task_preset
     from models import DebugEnviornmentState, DebugFunctionNode, DebugRuntimeState
     from core.config import DebugEnviornmentConfig
     from core.debug_state_handler import DebugEnviornmentDebugStateHandler
@@ -92,9 +94,18 @@ class DebugEnviornmentStateManager:
         bug_location: int | None,
         source_code: str | None,
         expected_output: str | None = None,
+        grader: str | DebugTaskType | None = None,
         episode_id: str | None = None,
     ) -> None:
         """Reset the environment for a new episode."""
+        if grader is not None:
+            task_preset = get_debug_task_preset(grader)
+            file_path = file_path or task_preset.file_path
+            entry_point = entry_point or task_preset.entry_point
+            bug_location = bug_location if bug_location is not None else task_preset.bug_location
+            source_code = source_code or task_preset.source_code
+            expected_output = expected_output or task_preset.expected_output
+
         if not entry_point or not entry_point.strip():
             raise ValueError("entry_point is required.")
         if bug_location is None:
