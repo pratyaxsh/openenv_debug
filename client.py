@@ -1,99 +1,56 @@
-# Copyright (c) Meta Platforms, Inc. and affiliates.
-# All rights reserved.
-#
-# This source code is licensed under the BSD-style license found in the
-# LICENSE file in the root directory of this source tree.
+"""Async client for interacting with DebugEnviornment servers."""
 
-"""Dbg Env Environment Client."""
-
-from typing import Dict
+from typing import Any
 
 from openenv.core import EnvClient
 from openenv.core.client_types import StepResult
-from openenv.core.env_server.types import State
 
-from .models import DbgAction, DbgObservation
+from .models import (
+    DebugEnviornmentAction,
+    DebugEnviornmentObservation,
+    DebugEnviornmentState,
+)
 
 
-class DbgEnv(
-    EnvClient[DbgAction, DbgObservation, State]
+class DebugEnviornmentClient(
+    EnvClient[
+        DebugEnviornmentAction,
+        DebugEnviornmentObservation,
+        DebugEnviornmentState,
+    ]
 ):
-    """
-    Client for the Dbg Env Environment.
+    """WebSocket client for the DebugEnviornment OpenEnv server."""
 
-    This client maintains a persistent WebSocket connection to the environment server,
-    enabling efficient multi-step interactions with lower latency.
-    Each client instance has its own dedicated environment session on the server.
+    def _step_payload(self, action: DebugEnviornmentAction) -> dict[str, Any]:
+        return action.model_dump(exclude={"metadata"})
 
-    Example:
-        >>> # Connect to a running server
-        >>> with DbgEnv(base_url="http://localhost:8000") as client:
-        ...     result = client.reset()
-        ...     print(result.observation.echoed_message)
-        ...
-        ...     result = client.step(DbgAction(message="Hello!"))
-        ...     print(result.observation.echoed_message)
-
-    Example with Docker:
-        >>> # Automatically start container and connect
-        >>> client = DbgEnv.from_docker_image("dbg_env-env:latest")
-        >>> try:
-        ...     result = client.reset()
-        ...     result = client.step(DbgAction(message="Test"))
-        ... finally:
-        ...     client.close()
-    """
-
-    def _step_payload(self, action: DbgAction) -> Dict:
-        """
-        Convert DbgAction to JSON payload for step message.
-
-        Args:
-            action: DbgAction instance
-
-        Returns:
-            Dictionary representation suitable for JSON encoding
-        """
-        return {
-            "message": action.message,
-        }
-
-    def _parse_result(self, payload: Dict) -> StepResult[DbgObservation]:
-        """
-        Parse server response into StepResult[DbgObservation].
-
-        Args:
-            payload: JSON response data from server
-
-        Returns:
-            StepResult with DbgObservation
-        """
+    def _parse_result(
+        self,
+        payload: dict[str, Any],
+    ) -> StepResult[DebugEnviornmentObservation]:
         obs_data = payload.get("observation", {})
-        observation = DbgObservation(
-            echoed_message=obs_data.get("echoed_message", ""),
-            message_length=obs_data.get("message_length", 0),
-            done=payload.get("done", False),
+        observation = DebugEnviornmentObservation(
+            current_function=obs_data.get("current_function", {}),
+            current_line_number=obs_data.get("current_line_number", 0),
+            called_functions_docstrings=obs_data.get(
+                "called_functions_docstrings",
+                {},
+            ),
+            current_breakpoints=obs_data.get("current_breakpoints", []),
+            last_action_output=obs_data.get("last_action_output", ""),
+            stdout=obs_data.get("stdout", ""),
+            stderr=obs_data.get("stderr", ""),
+            execution_status=obs_data.get("execution_status", "ready"),
+            step_count=obs_data.get("step_count", 0),
+            done_reason=obs_data.get("done_reason", ""),
             reward=payload.get("reward"),
-            metadata=obs_data.get("metadata", {}),
+            done=payload.get("done", False),
         )
-
         return StepResult(
             observation=observation,
             reward=payload.get("reward"),
             done=payload.get("done", False),
         )
 
-    def _parse_state(self, payload: Dict) -> State:
-        """
-        Parse server response into State object.
-
-        Args:
-            payload: JSON response from state request
-
-        Returns:
-            State object with episode_id and step_count
-        """
-        return State(
-            episode_id=payload.get("episode_id"),
-            step_count=payload.get("step_count", 0),
-        )
+    def _parse_state(self, payload: dict[str, Any]) -> DebugEnviornmentState:
+        return DebugEnviornmentState(**payload)

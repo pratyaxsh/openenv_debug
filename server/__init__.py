@@ -1,11 +1,5 @@
-# Copyright (c) Meta Platforms, Inc. and affiliates.
-# All rights reserved.
-#
-# This source code is licensed under the BSD-style license found in the
-# LICENSE file in the root directory of this source tree.
+"""Server exports for DebugEnviornment."""
 
-"""Dbg Env environment server components."""
+from .debug_enviornment import DebugEnviornment
 
-from .dbg_env_environment import DbgEnvironment
-
-__all__ = ["DbgEnvironment"]
+__all__ = ["DebugEnviornment"]

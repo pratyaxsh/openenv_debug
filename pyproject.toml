@@ -9,23 +9,13 @@ requires = ["setuptools>=45", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "openenv-dbg_env"
+name = "openenv-debug-enviornment"
 version = "0.1.0"
-description = "Dbg Env environment for OpenEnv"
+description = "Breakpoint-driven debugging environment for OpenEnv"
 requires-python = ">=3.10"
 dependencies = [
-    # Core OpenEnv runtime (provides FastAPI server + HTTP client types)
-    # install from github
-    # "openenv-core[core] @ git+https://github.com/meta-pytorch/OpenEnv.git",
     "openenv-core[core]>=0.2.1",
-    # Environment-specific dependencies
-    # Add all dependencies needed for your environment here
-    # Examples:
-    # "numpy>=1.19.0",
-    # "torch>=2.0.0",
-    # "gymnasium>=0.29.0",
-    # "openspiel>=1.0.0",
-    # "smolagents>=1.22.0,<2",
+    "gradio>=5.0.0",
 ]
 
 [project.optional-dependencies]
@@ -35,11 +25,9 @@ dev = [
 ]
 
 [project.scripts]
-# Server entry point - enables running via: uv run --project . server
-# or: python -m dbg_env.server.app
 server = "dbg_env.server.app:main"
 
 [tool.setuptools]
 include-package-data = true
-packages = ["dbg_env", "dbg_env.server"]
-package-dir = { "dbg_env" = ".", "dbg_env.server" = "server" }
+packages = ["dbg_env", "dbg_env.core", "dbg_env.server", "dbg_env.ui"]
+package-dir = { "dbg_env" = ".", "dbg_env.core" = "core", "dbg_env.server" = "server", "dbg_env.ui" = "ui" }

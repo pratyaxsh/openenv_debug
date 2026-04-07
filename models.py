@@ -1,27 +1,145 @@
-# Copyright (c) Meta Platforms, Inc. and affiliates.
-# All rights reserved.
-#
-# This source code is licensed under the BSD-style license found in the
-# LICENSE file in the root directory of this source tree.
+"""Public Pydantic models for the DebugEnviornment environment."""
 
-"""
-Data models for the Dbg Env Environment.
+from pydantic import BaseModel, Field
 
-The dbg_env environment is a simple test environment that echoes back messages.
-"""
-
-from openenv.core.env_server.types import Action, Observation
-from pydantic import Field
+from openenv.core.env_server.types import Action, Observation, State
 
 
-class DbgAction(Action):
-    """Action for the Dbg Env environment - just a message to echo."""
+class DebugFunctionObservation(BaseModel):
+    """Function context exposed to the agent."""
 
-    message: str = Field(..., description="Message to echo back")
+    name: str = Field(default="", description="Name of the current function")
+    numbered_source: str = Field(
+        default="",
+        description="Current function source with absolute line numbers",
+    )
+    docstring: str = Field(
+        default="",
+        description="Docstring for the current function",
+    )
+    start_line: int = Field(default=0, ge=0, description="First line of the function")
+    end_line: int = Field(default=0, ge=0, description="Last line of the function")
 
 
-class DbgObservation(Observation):
-    """Observation from the Dbg Env environment - the echoed message."""
+class DebugFunctionNode(BaseModel):
+    """Structured function node used in hidden state."""
 
-    echoed_message: str = Field(default="", description="The echoed message")
-    message_length: int = Field(default=0, description="Length of the echoed message")
+    name: str = Field(..., description="Function name")
+    source: str = Field(default="", description="Raw function source")
+    docstring: str = Field(default="", description="Function docstring")
+    calls: list[str] = Field(default_factory=list, description="Functions called here")
+    callers: list[str] = Field(
+        default_factory=list,
+        description="Functions that call this function",
+    )
+    start_line: int = Field(..., ge=0, description="Function start line")
+    end_line: int = Field(..., ge=0, description="Function end line")
+    in_error_trace: bool = Field(
+        default=False,
+        description="Whether this function is on the propagated bug trace",
+    )
+
+
+class DebugRuntimeState(BaseModel):
+    """Runtime debugger state."""
+
+    current_function: str = Field(default="", description="Active function name")
+    current_line: int = Field(default=0, ge=0, description="Current line number")
+    call_stack: list[str] = Field(default_factory=list, description="Current call stack")
+    locals: dict[str, str] = Field(
+        default_factory=dict,
+        description="Stringified local variables",
+    )
+    globals: dict[str, str] = Field(
+        default_factory=dict,
+        description="Stringified global variables",
+    )
+    stdout: str = Field(default="", description="Captured stdout")
+    stderr: str = Field(default="", description="Captured stderr")
+    status: str = Field(default="ready", description="Debugger execution status")
+
+
+class DebugEnviornmentAction(Action):
+    """PDB-like action command."""
+
+    command: str = Field(
+        ...,
+        min_length=1,
+        description=(
+            "Debugger command such as 'step', 'next', 'continue', "
+            "'break 12', 'print x', or 'submit foo'."
+        ),
+    )
+
+
+class DebugEnviornmentObservation(Observation):
+    """Observation returned to the agent after each action."""
+
+    current_function: DebugFunctionObservation = Field(
+        default_factory=DebugFunctionObservation,
+        description="Current function context",
+    )
+    current_line_number: int = Field(
+        default=0,
+        ge=0,
+        description="Current absolute line number",
+    )
+    called_functions_docstrings: dict[str, str] = Field(
+        default_factory=dict,
+        description="Docstrings for functions called by the current function",
+    )
+    current_breakpoints: list[int] = Field(
+        default_factory=list,
+        description="Active breakpoints",
+    )
+    last_action_output: str = Field(
+        default="",
+        description="Debugger feedback from the most recent action",
+    )
+    stdout: str = Field(default="", description="Captured stdout so far")
+    stderr: str = Field(default="", description="Captured stderr so far")
+    execution_status: str = Field(
+        default="ready",
+        description="High-level execution status",
+    )
+    step_count: int = Field(default=0, ge=0, description="Number of actions taken")
+    done_reason: str = Field(
+        default="",
+        description="Why the episode ended, if it has ended",
+    )
+
+
+class DebugEnviornmentState(State):
+    """Internal environment state."""
+
+    file_path: str = Field(default="", description="Original file path provided to reset")
+    runtime_file_path: str = Field(
+        default="",
+        description="File path actually executed by the debugger",
+    )
+    entry_point: str = Field(default="", description="Entry-point function name")
+    bug_location: int = Field(default=0, ge=0, description="Hidden bug line number")
+    bug_function: str = Field(default="", description="Hidden buggy function name")
+    source_code: str = Field(default="", description="Source code under analysis")
+    breakpoints: list[int] = Field(default_factory=list, description="Active breakpoints")
+    functions: dict[str, DebugFunctionNode] = Field(
+        default_factory=dict,
+        description="Structured function graph",
+    )
+    runtime: DebugRuntimeState = Field(
+        default_factory=DebugRuntimeState,
+        description="Runtime debugger state",
+    )
+    last_action: str = Field(default="", description="Most recent raw action command")
+    last_action_output: str = Field(
+        default="",
+        description="Most recent debugger feedback",
+    )
+    execution_status: str = Field(
+        default="ready",
+        description="Current execution status",
+    )
+    done_reason: str = Field(
+        default="",
+        description="Termination reason when the episode is done",
+    )

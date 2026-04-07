@@ -1,8 +1,8 @@
 ---
-title: Dbg Env Environment Server
-emoji: 📹
-colorFrom: green
-colorTo: pink
+title: DebugEnviornment
+emoji: 🐞
+colorFrom: orange
+colorTo: red
 sdk: docker
 pinned: false
 app_port: 8000
@@ -11,233 +11,93 @@ tags:
   - openenv
 ---
 
-# Dbg Env Environment
+# DebugEnviornment
 
-A simple test environment that echoes back messages. Perfect for testing the env APIs as well as demonstrating environment usage patterns.
+`DebugEnviornment` is a breakpoint-driven OpenEnv environment for debugging Python
+programs. The agent receives local function context, stdout/stderr, and debugger
+feedback while interacting through PDB-like commands such as `step`, `continue`,
+`break <line>`, `print <var>`, and `submit <function | line>`.
 
 ## Quick Start
 
-The simplest way to use the Dbg Env environment is through the `DbgEnv` class:
+Use the async client and pass the program inputs through `reset()`:
 
 ```python
-from dbg_env import DbgAction, DbgEnv
+import asyncio
 
-try:
-    # Create environment from Docker image
-    dbg_envenv = DbgEnv.from_docker_image("dbg_env-env:latest")
+from dbg_env import DebugEnviornmentAction, DebugEnviornmentClient
 
-    # Reset
-    result = dbg_envenv.reset()
-    print(f"Reset: {result.observation.echoed_message}")
 
-    # Send multiple messages
-    messages = ["Hello, World!", "Testing echo", "Final message"]
+async def main() -> None:
+    async with DebugEnviornmentClient(base_url="http://localhost:8000") as env:
+        reset_result = await env.reset(
+            file_path="examples/buggy_program.py",
+            entry_point="main",
+            bug_location=14,
+        )
+        print(reset_result.observation.current_function.numbered_source)
 
-    for msg in messages:
-        result = dbg_envenv.step(DbgAction(message=msg))
-        print(f"Sent: '{msg}'")
-        print(f"  → Echoed: '{result.observation.echoed_message}'")
-        print(f"  → Length: {result.observation.message_length}")
-        print(f"  → Reward: {result.reward}")
+        step_result = await env.step(DebugEnviornmentAction(command="break 14"))
+        print(step_result.observation.last_action_output)
 
-finally:
-    # Always clean up
-    dbg_envenv.close()
+        continue_result = await env.step(DebugEnviornmentAction(command="continue"))
+        print(continue_result.observation.current_line_number)
+        print(continue_result.observation.stderr)
+
+asyncio.run(main())
 ```
-
-That's it! The `DbgEnv.from_docker_image()` method handles:
-- Starting the Docker container
-- Waiting for the server to be ready
-- Connecting to the environment
-- Container cleanup when you call `close()`
 
 ## Building the Docker Image
 
 Before using the environment, you need to build the Docker image:
 
 ```bash
-# From project root
-docker build -t dbg_env-env:latest -f server/Dockerfile .
+docker build -t debug-enviornment-env:latest -f server/Dockerfile .
 ```
 
-## Deploying to Hugging Face Spaces
-
-You can easily deploy your OpenEnv environment to Hugging Face Spaces using the `openenv push` command:
+## Running Locally
 
 ```bash
-# From the environment directory (where openenv.yaml is located)
-openenv push
-
-# Or specify options
-openenv push --namespace my-org --private
+ENABLE_WEB_INTERFACE=true uvicorn server.app:app --reload
 ```
 
-The `openenv push` command will:
-1. Validate that the directory is an OpenEnv environment (checks for `openenv.yaml`)
-2. Prepare a custom build for Hugging Face Docker space (enables web interface)
-3. Upload to Hugging Face (ensuring you're logged in)
+The custom Gradio tab at `/web` includes:
 
-### Prerequisites
+- File-path loading into a code editor
+- Inputs for entry point and hidden bug location
+- A line-by-line execution view with breakpoint dots and current-line highlighting
+- Observation, reward, status, and action controls
 
-- Authenticate with Hugging Face: The command will prompt for login if not already authenticated
+## Environment Inputs
 
-### Options
+`reset()` accepts:
 
-- `--directory`, `-d`: Directory containing the OpenEnv environment (defaults to current directory)
-- `--repo-id`, `-r`: Repository ID in format 'username/repo-name' (defaults to 'username/env-name' from openenv.yaml)
-- `--base-image`, `-b`: Base Docker image to use (overrides Dockerfile FROM)
-- `--private`: Deploy the space as private (default: public)
+- `file_path`: Python file to debug
+- `entry_point`: function name where execution starts
+- `bug_location`: hidden buggy line number
+- `source_code`: optional code-editor override; when provided, the environment
+  executes a temporary copy without mutating the original file
 
-### Examples
+## Reward Summary
+
+- `+0.1` when `step` enters a function on the propagated error trace
+- `+10.0` for a correct submission
+- `0.0` for `remove_break`
+- `-0.1` for valid actions without special reward
+- `-0.2` for invalid actions
+- `-5.0` for an incorrect submission
+- `-10.0` if the program finishes before the bug is submitted
+
+## Tests and Validation
 
 ```bash
-# Push to your personal namespace (defaults to username/env-name from openenv.yaml)
-openenv push
-
-# Push to a specific repository
-openenv push --repo-id my-org/my-env
-
-# Push with a custom base image
-openenv push --base-image ghcr.io/meta-pytorch/openenv-base:latest
-
-# Push as a private space
-openenv push --private
-
-# Combine options
-openenv push --repo-id my-org/my-env --base-image custom-base:latest --private
+pytest
+openenv validate
 ```
 
-After deployment, your space will be available at:
-`https://huggingface.co/spaces/<repo-id>`
-
-The deployed space includes:
-- **Web Interface** at `/web` - Interactive UI for exploring the environment
-- **API Documentation** at `/docs` - Full OpenAPI/Swagger interface
-- **Health Check** at `/health` - Container health monitoring
-- **WebSocket** at `/ws` - Persistent session endpoint for low-latency interactions
-
-## Environment Details
-
-### Action
-**DbgAction**: Contains a single field
-- `message` (str) - The message to echo back
-
-### Observation
-**DbgObservation**: Contains the echo response and metadata
-- `echoed_message` (str) - The message echoed back
-- `message_length` (int) - Length of the message
-- `reward` (float) - Reward based on message length (length × 0.1)
-- `done` (bool) - Always False for echo environment
-- `metadata` (dict) - Additional info like step count
-
-### Reward
-The reward is calculated as: `message_length × 0.1`
-- "Hi" → reward: 0.2
-- "Hello, World!" → reward: 1.3
-- Empty message → reward: 0.0
-
-## Advanced Usage
-
-### Connecting to an Existing Server
-
-If you already have a Dbg Env environment server running, you can connect directly:
-
-```python
-from dbg_env import DbgEnv
-
-# Connect to existing server
-dbg_envenv = DbgEnv(base_url="<ENV_HTTP_URL_HERE>")
-
-# Use as normal
-result = dbg_envenv.reset()
-result = dbg_envenv.step(DbgAction(message="Hello!"))
-```
-
-Note: When connecting to an existing server, `dbg_envenv.close()` will NOT stop the server.
-
-### Using the Context Manager
-
-The client supports context manager usage for automatic connection management:
-
-```python
-from dbg_env import DbgAction, DbgEnv
-
-# Connect with context manager (auto-connects and closes)
-with DbgEnv(base_url="http://localhost:8000") as env:
-    result = env.reset()
-    print(f"Reset: {result.observation.echoed_message}")
-    # Multiple steps with low latency
-    for msg in ["Hello", "World", "!"]:
-        result = env.step(DbgAction(message=msg))
-        print(f"Echoed: {result.observation.echoed_message}")
-```
-
-The client uses WebSocket connections for:
-- **Lower latency**: No HTTP connection overhead per request
-- **Persistent session**: Server maintains your environment state
-- **Efficient for episodes**: Better for many sequential steps
-
-### Concurrent WebSocket Sessions
-
-The server supports multiple concurrent WebSocket connections. To enable this,
-modify `server/app.py` to use factory mode:
-
-```python
-# In server/app.py - use factory mode for concurrent sessions
-app = create_app(
-    DbgEnvironment,  # Pass class, not instance
-    DbgAction,
-    DbgObservation,
-    max_concurrent_envs=4,  # Allow 4 concurrent sessions
-)
-```
-
-Then multiple clients can connect simultaneously:
-
-```python
-from dbg_env import DbgAction, DbgEnv
-from concurrent.futures import ThreadPoolExecutor
-
-def run_episode(client_id: int):
-    with DbgEnv(base_url="http://localhost:8000") as env:
-        result = env.reset()
-        for i in range(10):
-            result = env.step(DbgAction(message=f"Client {client_id}, step {i}"))
-        return client_id, result.observation.message_length
-
-# Run 4 episodes concurrently
-with ThreadPoolExecutor(max_workers=4) as executor:
-    results = list(executor.map(run_episode, range(4)))
-```
-
-## Development & Testing
-
-### Direct Environment Testing
-
-Test the environment logic directly without starting the HTTP server:
-
-```bash
-# From the server directory
-python3 server/dbg_env_environment.py
-```
-
-This verifies that:
-- Environment resets correctly
-- Step executes actions properly
-- State tracking works
-- Rewards are calculated correctly
-
-### Running Locally
-
-Run the server locally for development:
-
-```bash
-uvicorn server.app:app --reload
-```
-
-## Project Structure
-
-```
+The repository is organized around separate managers for actions, state,
+observations, rewards, AST analysis, runtime debugging, and UI helpers so the
+environment is easy to extend.
 dbg_env/
 ├── .dockerignore         # Docker build exclusions
 ├── __init__.py            # Module exports
