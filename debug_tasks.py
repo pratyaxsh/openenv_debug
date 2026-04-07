@@ -47,7 +47,7 @@ _PRESET_SPECS: dict[DebugTaskType, _DebugTaskSpec] = {
     DebugTaskType.MEDIUM: _DebugTaskSpec(
         file_name="medium.py",
         entry_point="main",
-        bug_snippet="def __init__(self, trace_id, audit_trail=[])",
+        bug_snippet="def create_execution_context(trace_id, audit_trail=[])",
         expected_stdout="Minimal_Execution",
     ),
     DebugTaskType.HARD: _DebugTaskSpec(

@@ -1,10 +1,11 @@
-class ExecutionContext:
+def create_execution_context(trace_id, audit_trail=[]):
     """
-    Transports metadata and audit trails through the pipeline.
+    Factory function to initialize a context dictionary.
     """
-    def __init__(self, trace_id, audit_trail=[]):
-        self.trace_id = trace_id
-        self.audit_trail = audit_trail
+    return {
+        "trace_id": trace_id,
+        "audit_trail": audit_trail
+    }
 
 def sanitize_task_input(raw_data):
     """Validates and cleans input strings."""
@@ -12,7 +13,7 @@ def sanitize_task_input(raw_data):
 
 def internal_audit_logger(context, message):
     """Appends a timestamped-style message to the context audit trail."""
-    context.audit_trail.append(message)
+    context["audit_trail"].append(message)
     return context
 
 def execute_worker_logic(task_name, payload):
@@ -20,7 +21,7 @@ def execute_worker_logic(task_name, payload):
     Simulates a worker process. 
     Creates a fresh context for every unique task.
     """
-    ctx = ExecutionContext(trace_id=f"TRC-{task_name}")
+    ctx = create_execution_context(trace_id=f"TRC-{task_name}")
     
     if payload > 0:
         # Branch A: Heavy processing
@@ -55,7 +56,7 @@ def get_final_system_state():
     pipeline_results = run_task_pipeline(queue)
     
     # We only care about the last task's audit trail
-    last_task_audit = pipeline_results[-1].audit_trail
+    last_task_audit = pipeline_results[-1]["audit_trail"]
     return last_task_audit
 
 def main():
