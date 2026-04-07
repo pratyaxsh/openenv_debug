@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import html
+import re
 from pathlib import Path
 from typing import Sequence
 
@@ -19,13 +20,13 @@ except ImportError:  # pragma: no cover
 _CODE_VIEW_STYLE = """
 <style>
 .debug-viewer {
-    border: 1px solid rgba(17, 24, 39, 0.08);
+    border: 1px solid rgba(148, 163, 184, 0.18);
     border-radius: 18px;
     overflow: hidden;
     background:
-        radial-gradient(circle at top right, rgba(255, 238, 204, 0.7), transparent 34%),
-        linear-gradient(180deg, #fffdfa 0%, #fff7ed 100%);
-    box-shadow: 0 14px 40px rgba(194, 65, 12, 0.08);
+        radial-gradient(circle at top right, rgba(59, 130, 246, 0.18), transparent 34%),
+        linear-gradient(180deg, #020617 0%, #0f172a 100%);
+    box-shadow: 0 14px 40px rgba(2, 6, 23, 0.45);
 }
 .debug-viewer table {
     width: 100%;
@@ -40,32 +41,34 @@ _CODE_VIEW_STYLE = """
 .debug-viewer .bp {
     width: 2rem;
     text-align: center;
-    color: #b91c1c;
+    color: #fbbf24;
 }
 .debug-viewer .line {
     width: 4rem;
-    color: #9a3412;
+    color: #67e8f9;
     text-align: right;
-    border-right: 1px solid rgba(154, 52, 18, 0.12);
+    border-right: 1px solid rgba(103, 232, 249, 0.14);
 }
 .debug-viewer .code {
     white-space: pre-wrap;
     word-break: break-word;
-    color: #431407;
+    color: #dbeafe;
 }
 .debug-viewer tr.context {
-    background: rgba(251, 191, 36, 0.08);
+    background: rgba(15, 23, 42, 0.78);
 }
 .debug-viewer tr.current {
-    background: rgba(254, 226, 226, 0.95);
+    background: rgba(37, 99, 235, 0.28);
 }
 .debug-viewer .empty {
     padding: 1rem 1.25rem;
-    color: #7c2d12;
+    color: #cbd5e1;
     font-family: "IBM Plex Sans", sans-serif;
 }
 </style>
 """
+
+_NUMBERED_LINE_PATTERN = re.compile(r"^\s*(\d+)\.\s?(.*)$")
 
 
 def render_code_view(
@@ -75,30 +78,33 @@ def render_code_view(
     current_function_start: int = 0,
     current_function_end: int = 0,
 ) -> str:
-    """Render the full source file with breakpoint dots and line highlighting."""
+    """Render a code block with breakpoint dots and line highlighting."""
     if not source_code.strip():
         return (
             _CODE_VIEW_STYLE
-            + "<div class='debug-viewer'><div class='empty'>Load source code to see the execution view.</div></div>"
+            + "<div class='debug-viewer'><div class='empty'>Reset or step the environment to view the current observation source.</div></div>"
         )
 
     breakpoint_set = set(breakpoints)
     lines = source_code.splitlines()
     rows: list[str] = []
-    for line_number, line in enumerate(lines, start=1):
+    for fallback_line_number, line in enumerate(lines, start=1):
+        line_number, code_text = _parse_display_line(line, fallback_line_number)
         classes: list[str] = []
         in_current_context = (
             current_function_start <= line_number <= current_function_end
             if current_function_start and current_function_end
             else False
         )
+        if (current_function_start and current_function_end) and not in_current_context:
+            continue
         if in_current_context:
             classes.append("context")
         if line_number == current_line:
             classes.append("current")
-        dot = "●" if line_number in breakpoint_set and in_current_context else ""
+        dot = "●" if line_number in breakpoint_set else ""
         class_attr = f" class='{' '.join(classes)}'" if classes else ""
-        code_html = html.escape(line) if line else "&nbsp;"
+        code_html = html.escape(code_text) if code_text else "&nbsp;"
         rows.append(
             f"<tr{class_attr}>"
             f"<td class='bp'>{dot}</td>"
@@ -108,6 +114,13 @@ def render_code_view(
         )
 
     return _CODE_VIEW_STYLE + "<div class='debug-viewer'><table>" + "".join(rows) + "</table></div>"
+
+
+def _parse_display_line(raw_line: str, fallback_line_number: int) -> tuple[int, str]:
+    match = _NUMBERED_LINE_PATTERN.match(raw_line)
+    if match:
+        return int(match.group(1)), match.group(2)
+    return fallback_line_number, raw_line
 
 
 def build_debug_enviornment_ui(
@@ -154,31 +167,31 @@ def build_debug_enviornment_ui(
     def run_action(action_text: str):
         try:
             observation = env.step(DebugEnviornmentAction(command=action_text))
-            observation_payload, code_html, status_md, reward_text, status_text, runtime_path = _build_ui_outputs(
+            observation_payload, code_html, reward_text, done_text, last_action_text, status_md = _build_ui_outputs(
                 env,
                 observation,
             )
             return (
                 observation_payload,
                 code_html,
-                status_md,
                 reward_text,
-                status_text,
-                runtime_path,
+                done_text,
+                last_action_text,
+                status_md,
                 "",
             )
         except Exception as exc:  # pragma: no cover - exercised through integration
-            observation_payload, code_html, status_md, reward_text, status_text, runtime_path = _build_error_outputs(
+            observation_payload, code_html, reward_text, done_text, last_action_text, status_md = _build_error_outputs(
                 "",
                 f"Action failed: {exc}",
             )
             return (
                 observation_payload,
                 code_html,
-                status_md,
                 reward_text,
-                status_text,
-                runtime_path,
+                done_text,
+                last_action_text,
+                status_md,
                 action_text,
             )
 
@@ -191,10 +204,6 @@ def build_debug_enviornment_ui(
         with gr.Row():
             with gr.Column(scale=3):
                 gr.Markdown("### Available Actions\n" + action_help)
-            with gr.Column(scale=2):
-                reward_box = gr.Textbox(label="Reward", interactive=False)
-                status_box = gr.Textbox(label="Execution Status", interactive=False)
-                runtime_file_box = gr.Textbox(label="Runtime File", interactive=False)
 
         with gr.Row():
             with gr.Column(scale=2):
@@ -225,6 +234,29 @@ def build_debug_enviornment_ui(
                     value=default_source_code,
                 )
 
+        with gr.Row():
+            action_input = gr.Textbox(
+                label="Action Command",
+                placeholder="break 12",
+                scale=5,
+            )
+            action_button = gr.Button("Send Action", variant="primary", scale=1)
+
+        with gr.Row():
+            reward_box = gr.Textbox(label="Reward", interactive=False, value="")
+            done_box = gr.Textbox(label="Done", interactive=False, value="False")
+            last_action_output_box = gr.Textbox(
+                label="Last Action Output",
+                interactive=False,
+                value="Debugger not started yet.",
+                lines=2,
+            )
+
+        gr.Markdown("### Current Observation Code")
+        code_view = gr.HTML(
+            label="Execution View",
+            value=render_code_view("", 0, []),
+        )
         status_markdown = gr.Markdown(
             "### Session Status\n"
             "- Status: `ready`\n"
@@ -236,18 +268,6 @@ def build_debug_enviornment_ui(
                 "info": "Default sample loaded. Reset the environment to start debugging."
             },
         )
-        code_view = gr.HTML(
-            label="Execution View",
-            value=render_code_view(default_source_code, 0, []),
-        )
-
-        with gr.Row():
-            action_input = gr.Textbox(
-                label="Action Command",
-                placeholder="break 12",
-                scale=5,
-            )
-            action_button = gr.Button("Send Action", variant="primary", scale=1)
 
         file_path_box.change(
             load_source_from_path,
@@ -265,10 +285,10 @@ def build_debug_enviornment_ui(
             outputs=[
                 observation_box,
                 code_view,
-                status_markdown,
                 reward_box,
-                status_box,
-                runtime_file_box,
+                done_box,
+                last_action_output_box,
+                status_markdown,
             ],
         )
         action_button.click(
@@ -277,10 +297,10 @@ def build_debug_enviornment_ui(
             outputs=[
                 observation_box,
                 code_view,
-                status_markdown,
                 reward_box,
-                status_box,
-                runtime_file_box,
+                done_box,
+                last_action_output_box,
+                status_markdown,
                 action_input,
             ],
         )
@@ -290,10 +310,10 @@ def build_debug_enviornment_ui(
             outputs=[
                 observation_box,
                 code_view,
-                status_markdown,
                 reward_box,
-                status_box,
-                runtime_file_box,
+                done_box,
+                last_action_output_box,
+                status_markdown,
                 action_input,
             ],
         )
@@ -319,9 +339,6 @@ def _get_default_program_inputs(ui_config):
 
 def _build_ui_outputs(env, observation: DebugEnviornmentObservation):
     state = env.state
-    current_function = state.functions.get(state.runtime.current_function)
-    function_start = current_function.start_line if current_function else 0
-    function_end = current_function.end_line if current_function else 0
     observation_payload = {
         "observation": observation.model_dump(
             exclude={"reward", "done", "metadata"},
@@ -330,35 +347,38 @@ def _build_ui_outputs(env, observation: DebugEnviornmentObservation):
         "done": observation.done,
     }
     code_html = render_code_view(
-        state.source_code,
+        observation.current_function.numbered_source,
         observation.current_line_number,
         observation.current_breakpoints,
-        function_start,
-        function_end,
+        observation.current_function.start_line,
+        observation.current_function.end_line,
     )
     status_markdown = (
         "### Session Status\n"
         f"- Status: `{state.execution_status}`\n"
-        f"- Done: `{observation.done}`\n"
         f"- Step Count: `{state.step_count}`\n"
         f"- Entry Point: `{state.entry_point}`\n"
-        f"- Last Output: {state.last_action_output}"
+        f"- Runtime File: `{state.runtime_file_path}`\n"
+        f"- Current Function: `{observation.current_function.name or 'n/a'}`\n"
+        f"- Current Line: `{observation.current_line_number}`\n"
+        f"- Done Reason: `{observation.done_reason or 'n/a'}`"
     )
     reward_text = "" if observation.reward is None else str(observation.reward)
-    status_text = state.execution_status
-    runtime_path = state.runtime_file_path
+    done_text = str(observation.done)
+    last_action_text = observation.last_action_output
     return (
         observation_payload,
         code_html,
-        status_markdown,
         reward_text,
-        status_text,
-        runtime_path,
+        done_text,
+        last_action_text,
+        status_markdown,
     )
 
 
 def _build_error_outputs(source_code: str, message: str):
+    del source_code
     observation_payload = {"error": message}
-    code_html = render_code_view(source_code, 0, [])
+    code_html = render_code_view("", 0, [])
     status_markdown = f"### Session Status\n- Status: `error`\n- Message: {message}"
-    return observation_payload, code_html, status_markdown, "", "error", ""
+    return observation_payload, code_html, "", "False", message, status_markdown
