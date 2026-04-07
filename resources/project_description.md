@@ -4,7 +4,7 @@
 
 # 1. Objective
 
-Design a Reinforcement Learning environment where an agent learns to **debug Python programs** by interacting through **PDB-like commands**.
+Design a Reinforcement Learning environment where an agent learns to **debug Python programs** by interacting through **PDB-like commands**. I also want you to create a UI to interact with the app. 
 
 The agent must:
 
@@ -229,7 +229,9 @@ Observation = {
   "current_line_number": int,
   "called_functions_docstrings": dict[str, str],
   "current_breakpoints": list[int],
-  "last_action_output": str
+  "last_action_output": str,
+  "stdout": str,
+  "stderr": str
 }
 ```
 
@@ -251,7 +253,9 @@ Observation = {
     "bug": "Divides input by zero"
   },
   "current_breakpoints": [2, 5],
-  "last_action_output": "Stepped to line 5"
+  "last_action_output": "Stepped to line 5",
+  "stdout": "hello\n hi\n",
+  "stderr": ""
 }
 ```
 
@@ -295,7 +299,13 @@ Observation = {
   * variable values
   * step transitions
   * errors
+### stdout
+Stdout of the current program till now
 
+### stderr
+Stderr of the current program till now
+
+If a code result in an exception after running I want that to be visible to the agent in the stderr field. 
 ---
 
 # 7. Action Space
@@ -402,6 +412,8 @@ Action = str
 ```
 -0.1  each action
 -5.0   incorrect submission
+-0.2 incorrect action
+-10.0 The program completes without the discovery of the bug
 ```
 
 ---
@@ -481,7 +493,15 @@ Agent must combine:
 
 ---
 
-# 12. Summary
+# 12. UI
+Implement a Gradio UI which looks which has the following components
+1. All available action for the agent to perform
+2. A input box where the user can give path to the python file and a code editor where the user can write the code to run on. If a path is provided read that path and add the code to the code editor box
+3. Other inputs that are required for the environment
+4. A box to show the current observation
+5. A box to type the action and then option to send that action to be performed
+
+# 13. Summary
 
 This environment models debugging as:
 
