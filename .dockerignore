@@ -1,0 +1,13 @@
+.git
+.gitignore
+.venv
+.pytest_cache
+.vscode
+.agents
+.codex
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+*.egg-info
+hydralance

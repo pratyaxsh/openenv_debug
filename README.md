@@ -52,13 +52,47 @@ asyncio.run(main())
 Before using the environment, you need to build the Docker image:
 
 ```bash
-docker build -t debug-enviornment-env:latest -f server/Dockerfile .
+docker build -t debug-enviornment-env:latest -f Dockerfile .
+```
+
+Or use the local helper script:
+
+```bash
+./build_local_image.sh
+```
+
+Or use the OpenEnv CLI from the environment root:
+
+```bash
+openenv build -t debug-enviornment-env
 ```
 
 ## Running Locally
 
 ```bash
 ENABLE_WEB_INTERFACE=true uvicorn server.app:app --reload
+```
+
+## Local Inference Against Docker
+
+For local testing without deploying to Hugging Face Spaces, you can build the
+image, start the container, wait for the built-in health check, and run the root
+`inference.py` against the local container:
+
+```bash
+./run_local_inference.sh
+```
+
+By default this runs `inference.py` with `DISABLE_LLM=1`, which uses the script's
+heuristic fallback policy and avoids external model calls. To test with a real
+model instead, pass your model settings and disable that flag:
+
+```bash
+DISABLE_LLM=0 \
+API_BASE_URL=https://router.huggingface.co/v1 \
+MODEL_NAME=Qwen/Qwen2.5-72B-Instruct \
+HF_TOKEN=... \
+./run_local_inference.sh
 ```
 
 The custom Gradio tab at `/web` includes:
@@ -100,6 +134,7 @@ observations, rewards, AST analysis, runtime debugging, and UI helpers so the
 environment is easy to extend.
 dbg_env/
 ├── .dockerignore         # Docker build exclusions
+├── Dockerfile            # Container image definition
 ├── __init__.py            # Module exports
 ├── README.md              # This file
 ├── openenv.yaml           # OpenEnv manifest
@@ -110,6 +145,5 @@ dbg_env/
 └── server/
     ├── __init__.py        # Server module exports
     ├── dbg_env_environment.py  # Core environment logic
-    ├── app.py             # FastAPI application (HTTP + WebSocket endpoints)
-    └── Dockerfile         # Container image definition
+    └── app.py             # FastAPI application (HTTP + WebSocket endpoints)
 ```
