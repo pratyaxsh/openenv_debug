@@ -4,10 +4,7 @@ from __future__ import annotations
 
 import re
 
-try:
-    from .internal_models import ActionType, ParsedAction
-except ImportError:  # pragma: no cover
-    from core.internal_models import ActionType, ParsedAction
+from dbg_env.core.internal_models import ActionType, ParsedAction
 
 
 class DebugEnviornmentActionManager:

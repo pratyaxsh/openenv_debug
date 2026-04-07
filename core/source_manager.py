@@ -5,12 +5,8 @@ from __future__ import annotations
 import tempfile
 from pathlib import Path
 
-try:
-    from .config import ExecutionConfig
-    from .internal_models import RuntimeInputData
-except ImportError:  # pragma: no cover
-    from core.config import ExecutionConfig
-    from core.internal_models import RuntimeInputData
+from dbg_env.core.config import ExecutionConfig
+from dbg_env.core.internal_models import RuntimeInputData
 
 
 class DebugEnviornmentSourceManager:

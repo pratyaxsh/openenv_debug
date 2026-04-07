@@ -16,6 +16,7 @@ requires-python = ">=3.10"
 dependencies = [
     "openenv-core[core]>=0.2.1",
     "gradio>=5.0.0",
+    "openai>=1.0.0",
 ]
 
 [project.optional-dependencies]
@@ -26,8 +27,12 @@ dev = [
 
 [project.scripts]
 server = "dbg_env.server.app:main"
+dbg-env-inference = "dbg_env.inference:cli"
 
 [tool.setuptools]
 include-package-data = true
 packages = ["dbg_env", "dbg_env.core", "dbg_env.server", "dbg_env.ui", "dbg_env.tasks", "dbg_env.tasks.files"]
 package-dir = { "dbg_env" = ".", "dbg_env.core" = "core", "dbg_env.server" = "server", "dbg_env.ui" = "ui", "dbg_env.tasks" = "tasks", "dbg_env.tasks.files" = "tasks/files" }
+
+[tool.uv]
+package = true

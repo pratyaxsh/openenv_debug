@@ -2,5 +2,5 @@ spec_version: 1
 name: debug_enviornment
 type: space
 runtime: fastapi
-app: server.app:app
+app: dbg_env.server.app:app
 port: 8000

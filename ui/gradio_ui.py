@@ -9,14 +9,9 @@ from typing import Sequence
 
 import gradio as gr
 
-try:
-    from ..core import DEFAULT_DEBUG_ENVIORNMENT_CONFIG
-    from ..debug_tasks import get_debug_task_preset, list_debug_task_types
-    from ..models import DebugEnviornmentAction, DebugEnviornmentObservation
-except ImportError:  # pragma: no cover
-    from core import DEFAULT_DEBUG_ENVIORNMENT_CONFIG
-    from debug_tasks import get_debug_task_preset, list_debug_task_types
-    from models import DebugEnviornmentAction, DebugEnviornmentObservation
+from dbg_env.core import DEFAULT_DEBUG_ENVIORNMENT_CONFIG
+from dbg_env.debug_tasks import get_debug_task_preset, list_debug_task_types
+from dbg_env.models import DebugEnviornmentAction, DebugEnviornmentObservation
 
 
 _CODE_VIEW_STYLE = """

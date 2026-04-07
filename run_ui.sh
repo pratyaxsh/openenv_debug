@@ -9,4 +9,4 @@ if [ ! -d ".venv" ]; then
   uv sync
 fi
 
-ENABLE_WEB_INTERFACE=true uv run uvicorn server.app:app --reload --host 0.0.0.0 --port 8000
+ENABLE_WEB_INTERFACE=true uv run uvicorn dbg_env.server.app:app --reload --host 0.0.0.0 --port 8000

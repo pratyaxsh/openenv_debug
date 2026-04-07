@@ -1,20 +1,10 @@
 """FastAPI app for DebugEnviornment."""
 
-try:
-    from openenv.core.env_server.http_server import create_app
-except Exception as e:  # pragma: no cover
-    raise ImportError(
-        "openenv is required for the web interface. Install dependencies with '\n    uv sync\n'"
-    ) from e
+from openenv.core.env_server.http_server import create_app
 
-try:
-    from ..models import DebugEnviornmentAction, DebugEnviornmentObservation
-    from ..ui.gradio_ui import build_debug_enviornment_ui
-    from .debug_enviornment import DebugEnviornment
-except (ImportError, ModuleNotFoundError):
-    from models import DebugEnviornmentAction, DebugEnviornmentObservation
-    from server.debug_enviornment import DebugEnviornment
-    from ui.gradio_ui import build_debug_enviornment_ui
+from dbg_env.models import DebugEnviornmentAction, DebugEnviornmentObservation
+from dbg_env.server.debug_enviornment import DebugEnviornment
+from dbg_env.ui.gradio_ui import build_debug_enviornment_ui
 
 
 app = create_app(

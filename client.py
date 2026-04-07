@@ -5,7 +5,7 @@ from typing import Any
 from openenv.core import EnvClient
 from openenv.core.client_types import StepResult
 
-from .models import (
+from dbg_env.models import (
     DebugEnviornmentAction,
     DebugEnviornmentObservation,
     DebugEnviornmentState,

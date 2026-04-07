@@ -67,32 +67,50 @@ Or use the OpenEnv CLI from the environment root:
 openenv build -t debug-enviornment-env
 ```
 
+## Local Setup With UV
+
+Install the package and local dependencies into the managed virtual environment:
+
+```bash
+uv sync --extra dev
+```
+
 ## Running Locally
 
 ```bash
-ENABLE_WEB_INTERFACE=true uvicorn server.app:app --reload
+ENABLE_WEB_INTERFACE=true uv run uvicorn dbg_env.server.app:app --reload --host 0.0.0.0 --port 8000
 ```
 
-## Local Inference Against Docker
-
-For local testing without deploying to Hugging Face Spaces, you can build the
-image, start the container, wait for the built-in health check, and run the root
-`inference.py` against the local container:
+Or use the helper script:
 
 ```bash
-./run_local_inference.sh
+./run_ui.sh
 ```
 
-By default this runs `inference.py` with `DISABLE_LLM=1`, which uses the script's
-heuristic fallback policy and avoids external model calls. To test with a real
-model instead, pass your model settings and disable that flag:
+## Running Inference Locally
+
+Start the environment locally or point at a running container, then run:
+
+```bash
+DISABLE_LLM=1 ENV_BASE_URL=http://127.0.0.1:8000 uv run python inference.py
+```
+
+The package also exposes a console entrypoint:
+
+```bash
+DISABLE_LLM=1 ENV_BASE_URL=http://127.0.0.1:8000 uv run dbg-env-inference
+```
+
+To test with a real model instead, pass your model settings and disable the
+heuristic-only mode:
 
 ```bash
 DISABLE_LLM=0 \
 API_BASE_URL=https://router.huggingface.co/v1 \
 MODEL_NAME=Qwen/Qwen2.5-72B-Instruct \
 HF_TOKEN=... \
-./run_local_inference.sh
+ENV_BASE_URL=http://127.0.0.1:8000 \
+uv run dbg-env-inference
 ```
 
 The custom Gradio tab at `/web` includes:
@@ -141,8 +159,8 @@ After `reset()`, the observation also includes:
 ## Tests and Validation
 
 ```bash
-pytest
-openenv validate
+uv run pytest
+uv run openenv validate
 ```
 
 The repository is organized around separate managers for actions, state,

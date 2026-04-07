@@ -4,16 +4,10 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-try:
-    from ..models import DebugEnviornmentObservation, DebugFunctionObservation
-except ImportError:  # pragma: no cover
-    from models import DebugEnviornmentObservation, DebugFunctionObservation
+from dbg_env.models import DebugEnviornmentObservation, DebugFunctionObservation
 
 if TYPE_CHECKING:
-    try:
-        from .state_manager import DebugEnviornmentStateManager
-    except ImportError:  # pragma: no cover
-        from core.state_manager import DebugEnviornmentStateManager
+    from dbg_env.core.state_manager import DebugEnviornmentStateManager
 
 
 class DebugEnviornmentObservationManager:

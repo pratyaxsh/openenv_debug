@@ -4,12 +4,8 @@ from __future__ import annotations
 
 import ast
 
-try:
-    from .internal_models import FunctionNodeData, ProgramAnalysisData
-    from .source_manager import DebugEnviornmentSourceManager
-except ImportError:  # pragma: no cover
-    from core.internal_models import FunctionNodeData, ProgramAnalysisData
-    from core.source_manager import DebugEnviornmentSourceManager
+from dbg_env.core.internal_models import FunctionNodeData, ProgramAnalysisData
+from dbg_env.core.source_manager import DebugEnviornmentSourceManager
 
 
 class DebugEnviornmentProgramAnalyzer:

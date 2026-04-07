@@ -6,11 +6,11 @@ import textwrap
 
 import pytest
 
-from core.config import DebugEnviornmentConfig, ExecutionConfig
-from debug_tasks import DebugTaskType, get_debug_task_preset
-from models import DebugEnviornmentAction
-from server.debug_enviornment import DebugEnviornment
-from ui.gradio_ui import render_code_view, resolve_preset_task_inputs
+from dbg_env.core.config import DebugEnviornmentConfig, ExecutionConfig
+from dbg_env.debug_tasks import DebugTaskType, get_debug_task_preset
+from dbg_env.models import DebugEnviornmentAction
+from dbg_env.server.debug_enviornment import DebugEnviornment
+from dbg_env.ui.gradio_ui import render_code_view, resolve_preset_task_inputs
 
 
 def _line_number(source_code: str, snippet: str) -> int:

@@ -4,40 +4,22 @@ from __future__ import annotations
 
 from uuid import uuid4
 
-try:
-    from ..debug_tasks import DebugTaskType, get_debug_task_preset
-    from ..models import DebugEnviornmentState, DebugFunctionNode, DebugRuntimeState
-    from .config import DebugEnviornmentConfig
-    from .debug_state_handler import DebugEnviornmentDebugStateHandler
-    from .internal_models import (
-        ActionExecutionResult,
-        ActionType,
-        ExecutionStatus,
-        ParsedAction,
-        ProgramAnalysisData,
-        RuntimeCommand,
-        RuntimeInputData,
-    )
-    from .output_preview import DebugEnviornmentOutputPreviewRunner
-    from .program_analyzer import DebugEnviornmentProgramAnalyzer
-    from .source_manager import DebugEnviornmentSourceManager
-except ImportError:  # pragma: no cover
-    from debug_tasks import DebugTaskType, get_debug_task_preset
-    from models import DebugEnviornmentState, DebugFunctionNode, DebugRuntimeState
-    from core.config import DebugEnviornmentConfig
-    from core.debug_state_handler import DebugEnviornmentDebugStateHandler
-    from core.internal_models import (
-        ActionExecutionResult,
-        ActionType,
-        ExecutionStatus,
-        ParsedAction,
-        ProgramAnalysisData,
-        RuntimeCommand,
-        RuntimeInputData,
-    )
-    from core.output_preview import DebugEnviornmentOutputPreviewRunner
-    from core.program_analyzer import DebugEnviornmentProgramAnalyzer
-    from core.source_manager import DebugEnviornmentSourceManager
+from dbg_env.core.config import DebugEnviornmentConfig
+from dbg_env.core.debug_state_handler import DebugEnviornmentDebugStateHandler
+from dbg_env.core.internal_models import (
+    ActionExecutionResult,
+    ActionType,
+    ExecutionStatus,
+    ParsedAction,
+    ProgramAnalysisData,
+    RuntimeCommand,
+    RuntimeInputData,
+)
+from dbg_env.core.output_preview import DebugEnviornmentOutputPreviewRunner
+from dbg_env.core.program_analyzer import DebugEnviornmentProgramAnalyzer
+from dbg_env.core.source_manager import DebugEnviornmentSourceManager
+from dbg_env.debug_tasks import DebugTaskType, get_debug_task_preset
+from dbg_env.models import DebugEnviornmentState, DebugFunctionNode, DebugRuntimeState
 
 
 class DebugEnviornmentStateManager:

@@ -15,22 +15,13 @@ from types import FrameType
 from typing import Any
 from uuid import uuid4
 
-try:
-    from .config import ExecutionConfig
-    from .internal_models import (
-        DebugSessionSnapshot,
-        ExecutionStatus,
-        PauseSnapshot,
-        RuntimeCommand,
-    )
-except ImportError:  # pragma: no cover
-    from core.config import ExecutionConfig
-    from core.internal_models import (
-        DebugSessionSnapshot,
-        ExecutionStatus,
-        PauseSnapshot,
-        RuntimeCommand,
-    )
+from dbg_env.core.config import ExecutionConfig
+from dbg_env.core.internal_models import (
+    DebugSessionSnapshot,
+    ExecutionStatus,
+    PauseSnapshot,
+    RuntimeCommand,
+)
 
 
 def _safe_repr(value: Any, max_length: int) -> str:

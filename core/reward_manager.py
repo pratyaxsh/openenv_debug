@@ -2,16 +2,12 @@
 
 from __future__ import annotations
 
-try:
-    from .config import RewardConfig
-    from .internal_models import (
-        ActionExecutionResult,
-        ActionType,
-        ProgramAnalysisData,
-    )
-except ImportError:  # pragma: no cover
-    from core.config import RewardConfig
-    from core.internal_models import ActionExecutionResult, ActionType, ProgramAnalysisData
+from dbg_env.core.config import RewardConfig
+from dbg_env.core.internal_models import (
+    ActionExecutionResult,
+    ActionType,
+    ProgramAnalysisData,
+)
 
 
 class DebugEnviornmentRewardManager:

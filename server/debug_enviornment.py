@@ -5,36 +5,20 @@ from __future__ import annotations
 from openenv.core.env_server.interfaces import Environment
 from openenv.core.env_server.types import EnvironmentMetadata
 
-try:
-    from ..debug_tasks import DebugTaskType
-    from ..core import (
-        DEFAULT_DEBUG_ENVIORNMENT_CONFIG,
-        DebugEnviornmentActionManager,
-        DebugEnviornmentConfig,
-        DebugEnviornmentObservationManager,
-        DebugEnviornmentRewardManager,
-        DebugEnviornmentStateManager,
-    )
-    from ..models import (
-        DebugEnviornmentAction,
-        DebugEnviornmentObservation,
-        DebugEnviornmentState,
-    )
-except ImportError:  # pragma: no cover
-    from debug_tasks import DebugTaskType
-    from core import (
-        DEFAULT_DEBUG_ENVIORNMENT_CONFIG,
-        DebugEnviornmentActionManager,
-        DebugEnviornmentConfig,
-        DebugEnviornmentObservationManager,
-        DebugEnviornmentRewardManager,
-        DebugEnviornmentStateManager,
-    )
-    from models import (
-        DebugEnviornmentAction,
-        DebugEnviornmentObservation,
-        DebugEnviornmentState,
-    )
+from dbg_env.core import (
+    DEFAULT_DEBUG_ENVIORNMENT_CONFIG,
+    DebugEnviornmentActionManager,
+    DebugEnviornmentConfig,
+    DebugEnviornmentObservationManager,
+    DebugEnviornmentRewardManager,
+    DebugEnviornmentStateManager,
+)
+from dbg_env.debug_tasks import DebugTaskType
+from dbg_env.models import (
+    DebugEnviornmentAction,
+    DebugEnviornmentObservation,
+    DebugEnviornmentState,
+)
 
 
 class DebugEnviornment(
