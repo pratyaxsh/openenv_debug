@@ -390,9 +390,9 @@ Action = str
 ## 8.1 Positive Rewards
 
 ```
-+1.0   entering function in error trace
-+0.5   moving closer to bug
++0.2   entering function in error trace
 +10.0  correct submission
+0 for removing debug pointers
 ```
 
 ---
@@ -400,9 +400,7 @@ Action = str
 ## 8.2 Negative Rewards
 
 ```
--0.01  each action
--0.1   irrelevant function exploration
--0.2   ineffective breakpoint
+-0.1  each action
 -5.0   incorrect submission
 ```
 
