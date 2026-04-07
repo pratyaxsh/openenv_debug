@@ -66,6 +66,8 @@ class DebugEnviornmentObservationManager:
             last_action_output=state_manager.last_action_output,
             stdout=stdout,
             stderr=stderr,
+            expected_output=state_manager.expected_output,
+            actual_output=state_manager.actual_output,
             execution_status=state_manager.execution_status,
             step_count=state_manager.step_count,
             done_reason=state_manager.done_reason or "",

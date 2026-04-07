@@ -17,6 +17,7 @@ try:
         RuntimeCommand,
         RuntimeInputData,
     )
+    from .output_preview import DebugEnviornmentOutputPreviewRunner
     from .program_analyzer import DebugEnviornmentProgramAnalyzer
     from .source_manager import DebugEnviornmentSourceManager
 except ImportError:  # pragma: no cover
@@ -32,6 +33,7 @@ except ImportError:  # pragma: no cover
         RuntimeCommand,
         RuntimeInputData,
     )
+    from core.output_preview import DebugEnviornmentOutputPreviewRunner
     from core.program_analyzer import DebugEnviornmentProgramAnalyzer
     from core.source_manager import DebugEnviornmentSourceManager
 
@@ -43,6 +45,10 @@ class DebugEnviornmentStateManager:
         self._config = config
         self._source_manager = DebugEnviornmentSourceManager(config.execution)
         self._program_analyzer = DebugEnviornmentProgramAnalyzer()
+        self._output_preview_runner = DebugEnviornmentOutputPreviewRunner(
+            timeout_seconds=config.execution.command_timeout_seconds,
+            max_output_characters=config.execution.max_output_characters,
+        )
 
         self.episode_id: str | None = None
         self.step_count = 0
@@ -50,6 +56,8 @@ class DebugEnviornmentStateManager:
         self.last_action = ""
         self.last_action_output = ""
         self.done_reason: str | None = None
+        self.expected_output = ""
+        self.actual_output = ""
 
         self._analysis: ProgramAnalysisData | None = None
         self._runtime_input: RuntimeInputData | None = None
@@ -83,6 +91,7 @@ class DebugEnviornmentStateManager:
         entry_point: str | None,
         bug_location: int | None,
         source_code: str | None,
+        expected_output: str | None = None,
         episode_id: str | None = None,
     ) -> None:
         """Reset the environment for a new episode."""
@@ -110,6 +119,11 @@ class DebugEnviornmentStateManager:
         self.breakpoints.clear()
         self.last_action = ""
         self.done_reason = None
+        self.expected_output = (expected_output or "").strip()
+        self.actual_output = self._output_preview_runner.build_actual_output(
+            target_file=self._runtime_input.runtime_file_path,
+            entry_point=self._runtime_input.entry_point,
+        )
         self._session = self._build_session(self._runtime_input)
         self._session.start()
         self.last_action_output = "Debugger ready at the entry point."
@@ -210,6 +224,8 @@ class DebugEnviornmentStateManager:
             breakpoints=sorted(self.breakpoints),
             functions=functions,
             runtime=runtime_state,
+            expected_output=self.expected_output,
+            actual_output=self.actual_output,
             last_action=self.last_action,
             last_action_output=self.last_action_output,
             execution_status=self.execution_status,

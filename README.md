@@ -14,9 +14,10 @@ tags:
 # DebugEnviornment
 
 `DebugEnviornment` is a breakpoint-driven OpenEnv environment for debugging Python
-programs. The agent receives local function context, stdout/stderr, and debugger
-feedback while interacting through PDB-like commands such as `step`, `continue`,
-`break <line>`, `print <var>`, and `submit <function | line>`.
+programs. The agent receives local function context, stdout/stderr, a reset-time
+actual-output preview, an optional expected-output hint, and debugger feedback
+while interacting through PDB-like commands such as `step`, `continue`, `break
+<line>`, `print <var>`, and `submit <function | line>`.
 
 ## Quick Start
 
@@ -34,8 +35,10 @@ async def main() -> None:
             file_path="examples/buggy_program.py",
             entry_point="main",
             bug_location=14,
+            expected_output="The program should return a valid profile dict and not raise an exception.",
         )
         print(reset_result.observation.current_function.numbered_source)
+        print(reset_result.observation.actual_output)
 
         step_result = await env.step(DebugEnviornmentAction(command="break 14"))
         print(step_result.observation.last_action_output)
@@ -99,6 +102,7 @@ The custom Gradio tab at `/web` includes:
 
 - File-path loading into a code editor
 - Inputs for entry point and hidden bug location
+- An optional expected-output box and an auto-generated actual-output preview
 - A line-by-line execution view with breakpoint dots and current-line highlighting
 - Observation, reward, status, and action controls
 
@@ -111,6 +115,14 @@ The custom Gradio tab at `/web` includes:
 - `bug_location`: hidden buggy line number
 - `source_code`: optional code-editor override; when provided, the environment
   executes a temporary copy without mutating the original file
+- `expected_output`: optional description of the correct output/behavior; this is
+  surfaced to the agent in the observation
+
+After `reset()`, the observation also includes:
+
+- `actual_output`: a reset-time preview of the current program's stdout, stderr,
+  return value, and exception (if any)
+- `expected_output`: the optional expected-output hint passed to `reset()`
 
 ## Reward Summary
 

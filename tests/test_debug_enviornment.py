@@ -72,6 +72,27 @@ def test_reset_builds_hidden_state_and_initial_observation(sample_program):
         env.close()
 
 
+def test_reset_exposes_expected_and_actual_output(sample_program):
+    env = DebugEnviornment()
+    try:
+        observation = env.reset(
+            entry_point="main",
+            bug_location=sample_program["bug_line"],
+            source_code=sample_program["source_code"],
+            expected_output="The program should return a numeric result without crashing.",
+        )
+        assert (
+            observation.expected_output
+            == "The program should return a numeric result without crashing."
+        )
+        assert "ZeroDivisionError" in observation.actual_output
+        assert "exception:" in observation.actual_output
+        assert env.state.expected_output == observation.expected_output
+        assert env.state.actual_output == observation.actual_output
+    finally:
+        env.close()
+
+
 def test_break_continue_print_and_remove_break_work(sample_program):
     env, _ = _create_env(sample_program)
     try:

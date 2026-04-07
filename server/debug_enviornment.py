@@ -63,6 +63,7 @@ class DebugEnviornment(
         entry_point: str | None = None,
         bug_location: int | None = None,
         source_code: str | None = None,
+        expected_output: str | None = None,
         **_: object,
     ) -> DebugEnviornmentObservation:
         del seed
@@ -71,6 +72,7 @@ class DebugEnviornment(
             entry_point=entry_point,
             bug_location=bug_location,
             source_code=source_code,
+            expected_output=expected_output,
             episode_id=episode_id,
         )
         return self._observation_manager.build(

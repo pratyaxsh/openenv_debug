@@ -40,6 +40,8 @@ class DebugEnviornmentClient(
             last_action_output=obs_data.get("last_action_output", ""),
             stdout=obs_data.get("stdout", ""),
             stderr=obs_data.get("stderr", ""),
+            expected_output=obs_data.get("expected_output", ""),
+            actual_output=obs_data.get("actual_output", ""),
             execution_status=obs_data.get("execution_status", "ready"),
             step_count=obs_data.get("step_count", 0),
             done_reason=obs_data.get("done_reason", ""),

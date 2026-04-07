@@ -152,6 +152,7 @@ def build_debug_enviornment_ui(
         source_code: str,
         entry_point: str,
         bug_location: float | None,
+        expected_output: str,
     ):
         try:
             observation = env.reset(
@@ -159,6 +160,7 @@ def build_debug_enviornment_ui(
                 source_code=source_code,
                 entry_point=entry_point.strip() or None,
                 bug_location=int(bug_location) if bug_location is not None else None,
+                expected_output=expected_output,
             )
             return _build_ui_outputs(env, observation)
         except Exception as exc:  # pragma: no cover - exercised through integration
@@ -167,7 +169,7 @@ def build_debug_enviornment_ui(
     def run_action(action_text: str):
         try:
             observation = env.step(DebugEnviornmentAction(command=action_text))
-            observation_payload, code_html, reward_text, done_text, last_action_text, status_md = _build_ui_outputs(
+            observation_payload, code_html, reward_text, done_text, last_action_text, actual_output_text, status_md = _build_ui_outputs(
                 env,
                 observation,
             )
@@ -177,11 +179,12 @@ def build_debug_enviornment_ui(
                 reward_text,
                 done_text,
                 last_action_text,
+                actual_output_text,
                 status_md,
                 "",
             )
         except Exception as exc:  # pragma: no cover - exercised through integration
-            observation_payload, code_html, reward_text, done_text, last_action_text, status_md = _build_error_outputs(
+            observation_payload, code_html, reward_text, done_text, last_action_text, actual_output_text, status_md = _build_error_outputs(
                 "",
                 f"Action failed: {exc}",
             )
@@ -191,6 +194,7 @@ def build_debug_enviornment_ui(
                 reward_text,
                 done_text,
                 last_action_text,
+                actual_output_text,
                 status_md,
                 action_text,
             )
@@ -223,6 +227,12 @@ def build_debug_enviornment_ui(
                     minimum=1,
                     value=default_bug_line,
                 )
+                expected_output_box = gr.Textbox(
+                    label="Expected Output (Optional)",
+                    placeholder="Describe the expected stdout / return value / behavior",
+                    lines=4,
+                    value="",
+                )
                 with gr.Row():
                     load_button = gr.Button("Load File")
                     reset_button = gr.Button("Reset Environment", variant="primary")
@@ -251,6 +261,12 @@ def build_debug_enviornment_ui(
                 value="Debugger not started yet.",
                 lines=2,
             )
+        actual_output_box = gr.Textbox(
+            label="Actual Output Preview",
+            interactive=False,
+            value="Reset the environment to preview the current program output.",
+            lines=8,
+        )
 
         gr.Markdown("### Current Observation Code")
         code_view = gr.HTML(
@@ -281,13 +297,20 @@ def build_debug_enviornment_ui(
         )
         reset_button.click(
             reset_environment,
-            inputs=[file_path_box, code_editor, entry_point_box, bug_location_box],
+            inputs=[
+                file_path_box,
+                code_editor,
+                entry_point_box,
+                bug_location_box,
+                expected_output_box,
+            ],
             outputs=[
                 observation_box,
                 code_view,
                 reward_box,
                 done_box,
                 last_action_output_box,
+                actual_output_box,
                 status_markdown,
             ],
         )
@@ -300,6 +323,7 @@ def build_debug_enviornment_ui(
                 reward_box,
                 done_box,
                 last_action_output_box,
+                actual_output_box,
                 status_markdown,
                 action_input,
             ],
@@ -313,6 +337,7 @@ def build_debug_enviornment_ui(
                 reward_box,
                 done_box,
                 last_action_output_box,
+                actual_output_box,
                 status_markdown,
                 action_input,
             ],
@@ -361,17 +386,20 @@ def _build_ui_outputs(env, observation: DebugEnviornmentObservation):
         f"- Runtime File: `{state.runtime_file_path}`\n"
         f"- Current Function: `{observation.current_function.name or 'n/a'}`\n"
         f"- Current Line: `{observation.current_line_number}`\n"
+        f"- Expected Output Provided: `{'yes' if observation.expected_output else 'no'}`\n"
         f"- Done Reason: `{observation.done_reason or 'n/a'}`"
     )
     reward_text = "" if observation.reward is None else str(observation.reward)
     done_text = str(observation.done)
     last_action_text = observation.last_action_output
+    actual_output_text = observation.actual_output or "No preview output available."
     return (
         observation_payload,
         code_html,
         reward_text,
         done_text,
         last_action_text,
+        actual_output_text,
         status_markdown,
     )
 
@@ -381,4 +409,4 @@ def _build_error_outputs(source_code: str, message: str):
     observation_payload = {"error": message}
     code_html = render_code_view("", 0, [])
     status_markdown = f"### Session Status\n- Status: `error`\n- Message: {message}"
-    return observation_payload, code_html, "", "False", message, status_markdown
+    return observation_payload, code_html, "", "False", message, "", status_markdown

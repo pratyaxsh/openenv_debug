@@ -98,6 +98,14 @@ class DebugEnviornmentObservation(Observation):
     )
     stdout: str = Field(default="", description="Captured stdout so far")
     stderr: str = Field(default="", description="Captured stderr so far")
+    expected_output: str = Field(
+        default="",
+        description="Optional user-provided expected program output summary",
+    )
+    actual_output: str = Field(
+        default="",
+        description="Reset-time preview of the current program's actual behavior",
+    )
     execution_status: str = Field(
         default="ready",
         description="High-level execution status",
@@ -129,6 +137,14 @@ class DebugEnviornmentState(State):
     runtime: DebugRuntimeState = Field(
         default_factory=DebugRuntimeState,
         description="Runtime debugger state",
+    )
+    expected_output: str = Field(
+        default="",
+        description="Optional expected program output summary shown to the agent",
+    )
+    actual_output: str = Field(
+        default="",
+        description="Reset-time preview of the program's actual behavior",
     )
     last_action: str = Field(default="", description="Most recent raw action command")
     last_action_output: str = Field(
