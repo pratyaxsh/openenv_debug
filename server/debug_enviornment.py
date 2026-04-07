@@ -50,7 +50,7 @@ class DebugEnviornment(
         bug_location: int | None = None,
         source_code: str | None = None,
         expected_output: str | None = None,
-        grader: str | DebugTaskType | None = None,
+        grader: str | DebugTaskType | None = "easy",
         max_steps: int | None = None,
         **_: object,
     ) -> DebugEnviornmentObservation:
