@@ -47,14 +47,14 @@ _PRESET_SPECS: dict[DebugTaskType, _DebugTaskSpec] = {
     DebugTaskType.MEDIUM: _DebugTaskSpec(
         file_name="medium.py",
         entry_point="main",
-        bug_snippet="denominator = 1 - (1 + annual_rate) ** (-months)",
-        expected_stdout="1066.19",
+        bug_snippet="def __init__(self, trace_id, audit_trail=[])",
+        expected_stdout="Minimal_Execution",
     ),
     DebugTaskType.HARD: _DebugTaskSpec(
         file_name="hard.py",
         entry_point="main",
-        bug_snippet="return round(sum(window) / len(values), 2)",
-        expected_stdout="43.33",
+        bug_snippet="return round(value)",
+        expected_stdout="51",
     ),
 }
 

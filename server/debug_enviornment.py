@@ -51,6 +51,7 @@ class DebugEnviornment(
         source_code: str | None = None,
         expected_output: str | None = None,
         grader: str | DebugTaskType | None = None,
+        max_steps: int | None = None,
         **_: object,
     ) -> DebugEnviornmentObservation:
         del seed
@@ -61,6 +62,7 @@ class DebugEnviornment(
             source_code=source_code,
             expected_output=expected_output,
             grader=grader,
+            max_steps=max_steps,
             episode_id=episode_id,
         )
         return self._observation_manager.build(
@@ -86,7 +88,7 @@ class DebugEnviornment(
         done = result.done
         if (
             not done
-            and self._state_manager.step_count >= self._config.execution.max_steps
+            and self._state_manager.step_count >= self._state_manager.max_steps_limit
         ):
             self._state_manager.mark_max_steps_reached()
             done = True

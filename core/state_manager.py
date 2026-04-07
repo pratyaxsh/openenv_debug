@@ -42,6 +42,7 @@ class DebugEnviornmentStateManager:
         self.done_reason: str | None = None
         self.expected_output = ""
         self.actual_output = ""
+        self.max_steps_limit = config.execution.max_steps
 
         self._analysis: ProgramAnalysisData | None = None
         self._runtime_input: RuntimeInputData | None = None
@@ -77,6 +78,7 @@ class DebugEnviornmentStateManager:
         source_code: str | None,
         expected_output: str | None = None,
         grader: str | DebugTaskType | None = None,
+        max_steps: int | None = None,
         episode_id: str | None = None,
     ) -> None:
         """Reset the environment for a new episode."""
@@ -92,6 +94,8 @@ class DebugEnviornmentStateManager:
             raise ValueError("entry_point is required.")
         if bug_location is None:
             raise ValueError("bug_location is required.")
+        if max_steps is not None and max_steps < 1:
+            raise ValueError("max_steps must be at least 1.")
 
         self._dispose_current_session(cleanup_runtime_input=True)
 
@@ -112,6 +116,7 @@ class DebugEnviornmentStateManager:
         self.breakpoints.clear()
         self.last_action = ""
         self.done_reason = None
+        self.max_steps_limit = max_steps or self._config.execution.max_steps
         self.expected_output = (expected_output or "").strip()
         self.actual_output = self._output_preview_runner.build_actual_output(
             target_file=self._runtime_input.runtime_file_path,

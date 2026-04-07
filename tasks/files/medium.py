@@ -1,24 +1,67 @@
-def monthly_rate_from_annual(annual_rate):
-    """Convert an annual rate to a monthly one."""
-    return annual_rate / 12
+class ExecutionContext:
+    """
+    Transports metadata and audit trails through the pipeline.
+    """
+    def __init__(self, trace_id, audit_trail=[]):
+        self.trace_id = trace_id
+        self.audit_trail = audit_trail
 
+def sanitize_task_input(raw_data):
+    """Validates and cleans input strings."""
+    return raw_data.strip().upper()
 
-def compute_monthly_payment(principal, annual_rate, months):
-    """Compute a fixed monthly loan payment."""
-    monthly_rate = monthly_rate_from_annual(annual_rate)
-    if monthly_rate == 0:
-        return round(principal / months, 2)
+def internal_audit_logger(context, message):
+    """Appends a timestamped-style message to the context audit trail."""
+    context.audit_trail.append(message)
+    return context
 
-    numerator = principal * monthly_rate
-    denominator = 1 - (1 + annual_rate) ** (-months)
-    return round(numerator / denominator, 2)
+def execute_worker_logic(task_name, payload):
+    """
+    Simulates a worker process. 
+    Creates a fresh context for every unique task.
+    """
+    ctx = ExecutionContext(trace_id=f"TRC-{task_name}")
+    
+    if payload > 0:
+        # Branch A: Heavy processing
+        for i in range(payload):
+            internal_audit_logger(ctx, f"Step_{i}_Complete")
+    else:
+        # Branch B: Shallow processing
+        internal_audit_logger(ctx, "Minimal_Execution")
+        
+    return ctx
 
+def run_task_pipeline(tasks):
+    """Orchestrates the flow from sanitization to execution."""
+    results = []
+    for name, val in tasks:
+        clean_name = sanitize_task_input(name)
+        # Deeply nested call where the context is generated
+        context = execute_worker_logic(clean_name, val)
+        results.append(context)
+    return results
 
-def format_payment(payment):
-    """Format the numeric payment for display."""
-    return f"{payment:.2f}"
-
+def get_final_system_state():
+    """
+    The entry point. It runs the pipeline and extracts 
+    only the audit trail of the very last task.
+    """
+    queue = [
+        ("Data_Sync", 3),    # Should have 3 steps
+        ("Health_Check", 0)  # Should have 1 step ("Minimal_Execution")
+    ]
+    
+    pipeline_results = run_task_pipeline(queue)
+    
+    # We only care about the last task's audit trail
+    last_task_audit = pipeline_results[-1].audit_trail
+    return last_task_audit
 
 def main():
-    payment = compute_monthly_payment(12000, 0.12, 12)
-    print(format_payment(payment))
+    final_state = get_final_system_state()
+    combined_state = " ".join(final_state)
+    print(combined_state)
+
+if __name__ == "__main__":
+    main()

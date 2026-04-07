@@ -329,6 +329,25 @@ def test_max_steps_terminates_episode(sample_program):
         env.close()
 
 
+def test_reset_max_steps_override_terminates_episode(sample_program):
+    env, _ = _create_env(sample_program)
+    try:
+        env.reset(
+            entry_point="main",
+            bug_location=sample_program["bug_line"],
+            source_code=sample_program["source_code"],
+            max_steps=1,
+        )
+        result = env.step(
+            DebugEnviornmentAction(command=f"break {sample_program['bug_line']}")
+        )
+        assert result.done is True
+        assert result.done_reason == "max_steps_reached"
+        assert result.execution_status == "max_steps"
+    finally:
+        env.close()
+
+
 def test_render_code_view_highlights_current_line_and_breakpoint(sample_program):
     html_output = render_code_view(
         sample_program["source_code"],
