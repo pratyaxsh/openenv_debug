@@ -65,13 +65,13 @@ def load_env_file(env_path: str = ".env") -> None:
 load_env_file()
 
 EXPLICIT_ENV_BASE_URL = os.getenv("ENV_BASE_URL")
-IMAGE_NAME = os.getenv("LOCAL_IMAGE_NAME") or os.getenv("IMAGE_NAME")
+IMAGE_NAME = os.getenv("LOCAL_IMAGE_NAME") or os.getenv("IMAGE_NAME") or "pratyax/openenv-debug-env:latest"
 API_KEY = os.getenv("HF_TOKEN") or os.getenv("API_KEY")
 
 API_BASE_URL = os.getenv("API_BASE_URL") or "https://router.huggingface.co/v1"
 MODEL_NAME = os.getenv("MODEL_NAME") or "Qwen/Qwen2.5-72B-Instruct"
 BENCHMARK = os.getenv("DEBUG_BENCHMARK") or "debug_enviornment"
-EPISODE_MAX_STEPS = max(1, int(os.getenv("MAX_STEPS", "30")))
+EPISODE_MAX_STEPS = max(1, int(os.getenv("MAX_STEPS", "15")))
 TEMPERATURE = float(os.getenv("TEMPERATURE", "0.1"))
 DISABLE_LLM = os.getenv("DISABLE_LLM", "0").strip().lower() in {"1", "true", "yes"}
 FORCED_GRADER = os.getenv("TASK_NAME")

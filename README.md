@@ -19,6 +19,78 @@ actual-output preview, an optional expected-output hint, and debugger feedback
 while interacting through PDB-like commands such as `step`, `continue`, `break
 <line>`, `print <var>`, and `submit <function | line>`.
 
+## Why This Is an RL Debugging Environment
+
+This environment is designed around a sequential debugging loop instead of a
+single-shot code understanding task. The agent does not get the whole answer up
+front. It has to choose actions, observe the consequences, update its working
+theory, and keep doing that until it is confident enough to submit the bug
+location.
+
+That makes it a natural RL-style setting:
+
+- The state changes after every debugger action.
+- The agent has to trade off exploration and commitment.
+- Rewards encourage productive debugger behavior rather than static code reading.
+- Episodes terminate when the agent submits, the program finishes, or the
+  maximum step budget is reached.
+
+## Human-Like Debugging Focus
+
+The environment is intentionally scoped to feel closer to how a human debugs in
+practice.
+
+Instead of exposing the full source file as the main observation, the agent is
+shown the currently active function:
+
+- `current_function.name`
+- `current_function.numbered_source`
+- `current_function.docstring`
+- `current_function.start_line` / `current_function.end_line`
+
+It also gets a little bit of nearby structure without revealing the full
+program all at once:
+
+- docstrings for functions called by the current function
+- the current absolute line number
+- active breakpoints
+- stdout and stderr so far
+- debugger feedback from the last action
+- an `actual_output` preview captured at reset
+- an optional `expected_output` hint
+
+This means the agent has to debug incrementally. To reach a bug hidden deep in a
+call chain, it must step into functions, continue to breakpoints, inspect local
+state, and use the changing observation to build a hypothesis. That mirrors how
+a human usually works with a debugger: local context first, then deeper
+inspection only when the current evidence suggests it.
+
+## Preset Task Types
+
+The built-in `grader` presets provide three debugging tasks with increasing
+difficulty:
+
+- `DebugTaskType.EASY` in [tasks/files/easy.py]
+  is a relatively shallow pricing bug. The bad behavior comes from discount
+  parsing in `compute_discount`, so the symptom and the faulty line are still
+  fairly close together. A short debugging trace is often enough to isolate it.
+- `DebugTaskType.MEDIUM` in [tasks/files/medium.py]
+  is more indirect. The visible problem is corrupted audit state at the end of a
+  task pipeline, but the root cause is a mutable default argument buried inside
+  `create_execution_context`. The agent usually has to follow a deeper execution
+  path and explain why state from one task leaks into another.
+- `DebugTaskType.HARD` in [tasks/files/hard.py]
+  is the most distributed. The final checkout value is wrong only after several
+  pricing stages interact, so the agent has to reason across a longer chain of
+  helper functions before the real fault becomes clear. The bug sits deeper in
+  the logic, and the explanation usually has to connect more steps between the
+  observed output and the underlying mistake. It has to find the bug with `round` which behaves differently for python
+
+In other words, the tasks do not just get harder because the files are longer.
+They get harder because the causal distance between symptom and bug grows. As
+that distance increases, both humans and agents need a richer explanation of how
+execution flowed from the entry point to the final failure.
+
 ## Quick Start
 
 Use the async client and pass the program inputs through `reset()`:
@@ -145,6 +217,10 @@ After `reset()`, the observation also includes:
 - `actual_output`: a reset-time preview of the current program's stdout, stderr,
   return value, and exception (if any)
 - `expected_output`: the optional expected-output hint passed to `reset()`
+
+The observation is intentionally local. The main code view is the currently
+active function rather than the entire file, which is what makes stepping and
+breakpoint placement important parts of solving the task.
 
 ## Reward Summary
 
