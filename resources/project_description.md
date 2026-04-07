@@ -23,10 +23,7 @@ The agent must:
 Input = {
   "file_path": str,
   "entry_point": str,
-  "bug_location": {
-      "type": "function" | "line",
-      "value": str | int
-  }
+  "bug_location": line_number
 }
 ```
 
@@ -36,7 +33,7 @@ Input = {
 
 * **file_path**: Path to Python file to debug
 * **entry_point**: Function where execution starts
-* **bug_location**: Ground-truth bug (hidden from agent)
+* **bug_location**: Line number for where the bug is (hidden from agent)
 
 ---
 
@@ -71,10 +68,7 @@ FunctionNode = {
 State = {
   "functions": dict[str, FunctionNode],
   "entry_point": str,
-  "bug_location": {
-      "type": "function" | "line",
-      "value": str | int
-  }
+  "bug_location": line_number
 }
 ```
 
@@ -400,7 +394,7 @@ Action = str
 ## 8.1 Positive Rewards
 
 ```
-+0.2   entering function in error trace
++0.1 for entering function in error trace. I want this reward to be only awarded when you step into a function in the error trace when you go out of the function either by using return or by going upon the end of child function then this reward shouldn't be awarded. This reward should only be given when you go into a function by calling step
 +10.0  correct submission
 0 for removing debug pointers
 ```
@@ -410,9 +404,9 @@ Action = str
 ## 8.2 Negative Rewards
 
 ```
--0.1  each action
+-0.1  each action for which the reward is not explicitly defined like continue, next, step
 -5.0   incorrect submission
--0.2 incorrect action
+-0.2 incorrect action. Agent performs an action which is not allowed or which is not valid.
 -10.0 The program completes without the discovery of the bug
 ```
 
@@ -494,12 +488,13 @@ Agent must combine:
 ---
 
 # 12. UI
-Implement a Gradio UI which looks which has the following components
+Implement a Gradio UI which looks which has the following components. I want the UI to be simple and visally appealing. 
 1. All available action for the agent to perform
 2. A input box where the user can give path to the python file and a code editor where the user can write the code to run on. If a path is provided read that path and add the code to the code editor box
 3. Other inputs that are required for the environment
 4. A box to show the current observation
-5. A box to type the action and then option to send that action to be performed
+5. I want the current code to be displayed line by line so it is easier to bisualize. Color the current line with red highlight. It will be good if you can show the debug lines with a dot if they are in the current context. Show other things like reward and status in a smaller box too. 
+6. A box to type the action and then option to send that action to be performed
 
 # 13. Summary
 
