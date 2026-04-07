@@ -44,7 +44,7 @@ class UiConfig:
         "restart",
         "submit <function | line>",
     )
-    code_editor_lines: int = 24
+    code_editor_lines: int = 30
     observation_panel_height: int = 320
     default_sample_file_relative_path: str = "resources/default_debug_program.py"
     default_sample_entry_point: str = "main"

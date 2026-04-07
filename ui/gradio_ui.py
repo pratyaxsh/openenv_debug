@@ -283,6 +283,7 @@ def build_debug_enviornment_ui(
                     label="Code Editor",
                     language="python",
                     lines=ui_config.code_editor_lines,
+                    max_lines=ui_config.code_editor_lines,
                     value=default_source_code,
                 )
 
