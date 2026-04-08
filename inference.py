@@ -83,6 +83,7 @@ _JSON_ACTION_PATTERN = re.compile(
     r'"(?:action|command)"\s*:\s*"([^"]+)"',
     flags=re.IGNORECASE,
 )
+TASKS = ["easy", "medium", "hard"]
 
 SYSTEM_PROMPT = textwrap.dedent(
     """
@@ -153,7 +154,9 @@ def log_end(success: bool, steps: int, score: float, rewards: list[float]) -> No
     )
 
 
-def select_task_type() -> DebugTaskType:
+def select_task_type(task_type=None) -> DebugTaskType:
+    if task_type:
+        return DebugTaskType(task_type)
     if FORCED_GRADER and FORCED_GRADER.strip():
         return DebugTaskType(FORCED_GRADER.strip().lower())
     return _RNG.choice(list(DebugTaskType))
@@ -360,10 +363,10 @@ def compute_score(value, min_val, max_val):
     
     return clamped_score
 
-async def main() -> None:
+async def main(task_type=None) -> None:
     env: DebugEnviornmentClient | None = None
     model_client = create_llm_client()
-    task_type = select_task_type()
+    task_type = select_task_type(task_type)
     task_name = task_type.value
     model_name = MODEL_NAME if model_client is not None else "heuristic"
 
@@ -429,7 +432,8 @@ async def main() -> None:
 
 
 def cli() -> None:
-    asyncio.run(main())
+    for task_type in TASKS:
+        asyncio.run(main(task_type))
 
 
 if __name__ == "__main__":
