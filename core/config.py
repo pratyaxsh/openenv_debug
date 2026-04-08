@@ -20,7 +20,7 @@ class RewardConfig:
 class ExecutionConfig:
     """Execution knobs used by the debugger runtime."""
 
-    max_steps: int = 100
+    max_steps: int = 15
     command_timeout_seconds: float = 5.0
     temp_source_prefix: str = "debug_enviornment_"
     temp_source_suffix: str = ".py"

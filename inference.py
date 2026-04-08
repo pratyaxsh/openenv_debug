@@ -356,7 +356,7 @@ def compute_score(value, min_val, max_val):
     
     # 2. Use max() to ensure it isn't lower than 0.01
     # 3. Use min() to ensure it isn't higher than 0.99
-    clamped_score = min(0.99, max(0.01, normalized))
+    clamped_score = min(0.98, max(0.02, normalized))
     
     return clamped_score
 
@@ -411,6 +411,8 @@ async def main() -> None:
             log_step(step=step, action=action, reward=reward, done=done, error=error)
 
             if done:
+                if reward > 9:
+                    success = True
                 break
         min_score = -10
         max_score = 10
