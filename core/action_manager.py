@@ -1,4 +1,4 @@
-"""Action parsing for DebugEnviornment."""
+"""Action parsing for DebugEnvironment."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ import re
 from dbg_env.core.internal_models import ActionType, ParsedAction
 
 
-class DebugEnviornmentActionManager:
+class DebugEnvironmentActionManager:
     """Parses raw action strings into typed action records."""
 
     _INTEGER_PATTERN = re.compile(r"^[+-]?\d+$")

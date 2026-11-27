@@ -1,19 +1,19 @@
-"""FastAPI app for DebugEnviornment."""
+"""FastAPI app for DebugEnvironment."""
 
 from openenv.core.env_server.http_server import create_app
 
-from dbg_env.models import DebugEnviornmentAction, DebugEnviornmentObservation
-from dbg_env.server.debug_enviornment import DebugEnviornment
-from dbg_env.ui.gradio_ui import build_debug_enviornment_ui
+from dbg_env.models import DebugEnvironmentAction, DebugEnvironmentObservation
+from dbg_env.server.debug_environment import DebugEnvironment
+from dbg_env.ui.gradio_ui import build_debug_environment_ui
 
 
 app = create_app(
-    DebugEnviornment,
-    DebugEnviornmentAction,
-    DebugEnviornmentObservation,
-    env_name="debug_enviornment",
+    DebugEnvironment,
+    DebugEnvironmentAction,
+    DebugEnvironmentObservation,
+    env_name="debug_environment",
     max_concurrent_envs=1,
-    gradio_builder=build_debug_enviornment_ui,
+    gradio_builder=build_debug_environment_ui,
 )
 
 

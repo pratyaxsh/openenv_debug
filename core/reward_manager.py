@@ -1,4 +1,4 @@
-"""Reward generation for DebugEnviornment."""
+"""Reward generation for DebugEnvironment."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from dbg_env.core.internal_models import (
 )
 
 
-class DebugEnviornmentRewardManager:
+class DebugEnvironmentRewardManager:
     """Calculates rewards based on transition outcomes."""
 
     def __init__(self, reward_config: RewardConfig):

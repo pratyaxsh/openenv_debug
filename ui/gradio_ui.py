@@ -1,4 +1,4 @@
-"""Custom Gradio tab for DebugEnviornment."""
+"""Custom Gradio tab for DebugEnvironment."""
 
 from __future__ import annotations
 
@@ -9,9 +9,9 @@ from typing import Sequence
 
 import gradio as gr
 
-from dbg_env.core import DEFAULT_DEBUG_ENVIORNMENT_CONFIG
+from dbg_env.core import DEFAULT_DEBUG_ENVIRONMENT_CONFIG
 from dbg_env.debug_tasks import get_debug_task_preset, list_debug_task_types
-from dbg_env.models import DebugEnviornmentAction, DebugEnviornmentObservation
+from dbg_env.models import DebugEnvironmentAction, DebugEnvironmentObservation
 
 
 _CODE_VIEW_STYLE = """
@@ -150,7 +150,7 @@ def resolve_preset_task_inputs(
     )
 
 
-def build_debug_enviornment_ui(
+def build_debug_environment_ui(
     web_manager,
     action_fields,
     metadata,
@@ -161,7 +161,7 @@ def build_debug_enviornment_ui(
     """Build the custom Gradio tab mounted by OpenEnv."""
     del action_fields, is_chat_env, title, quick_start_md
 
-    ui_config = DEFAULT_DEBUG_ENVIORNMENT_CONFIG.ui
+    ui_config = DEFAULT_DEBUG_ENVIRONMENT_CONFIG.ui
     env = web_manager.env
     action_help = "\n".join(f"- `{action}`" for action in ui_config.available_actions)
     default_file_path, default_source_code, default_entry_point, default_bug_line = (
@@ -200,7 +200,7 @@ def build_debug_enviornment_ui(
 
     def run_action(action_text: str):
         try:
-            observation = env.step(DebugEnviornmentAction(command=action_text))
+            observation = env.step(DebugEnvironmentAction(command=action_text))
             observation_payload, code_html, reward_text, done_text, last_action_text, actual_output_text, status_md = _build_ui_outputs(
                 env,
                 observation,
@@ -426,7 +426,7 @@ def _normalize_preset_task(grader: str | None) -> str | None:
     return normalized
 
 
-def _build_ui_outputs(env, observation: DebugEnviornmentObservation):
+def _build_ui_outputs(env, observation: DebugEnvironmentObservation):
     state = env.state
     observation_payload = {
         "observation": observation.model_dump(

@@ -1,4 +1,4 @@
-"""Live debugger runtime for DebugEnviornment."""
+"""Live debugger runtime for DebugEnvironment."""
 
 from __future__ import annotations
 
@@ -111,7 +111,7 @@ class _TargetFileDebugger(bdb.Bdb):
         return frame.f_lineno in self.breaks.get(filename, [])
 
 
-class DebugEnviornmentDebugStateHandler:
+class DebugEnvironmentDebugStateHandler:
     """Owns the traced debugging session for one episode."""
 
     def __init__(
@@ -137,7 +137,7 @@ class DebugEnviornmentDebugStateHandler:
         self._exception_text: str | None = None
         self._breakpoints: set[int] = set()
         self._abort_requested = False
-        self._module_name = f"_debug_enviornment_runtime_{uuid4().hex}"
+        self._module_name = f"_debug_environment_runtime_{uuid4().hex}"
         self._debugger = _TargetFileDebugger(
             target_file=self._target_file,
             execution_config=execution_config,
@@ -151,7 +151,7 @@ class DebugEnviornmentDebugStateHandler:
 
         self._thread = threading.Thread(
             target=self._run_target_program,
-            name="debug-enviornment-runtime",
+            name="debug-environment-runtime",
             daemon=True,
         )
         self._thread.start()

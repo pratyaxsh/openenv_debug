@@ -9,7 +9,7 @@ import textwrap
 from pathlib import Path
 
 
-class DebugEnviornmentOutputPreviewRunner:
+class DebugEnvironmentOutputPreviewRunner:
     """Runs a target entry point once and summarizes its output."""
 
     _PREVIEW_SCRIPT = textwrap.dedent(
@@ -24,7 +24,7 @@ class DebugEnviornmentOutputPreviewRunner:
 
         target_file = Path(sys.argv[1]).resolve()
         entry_point_name = sys.argv[2]
-        module_name = "_debug_enviornment_preview"
+        module_name = "_debug_environment_preview"
         stdout_buffer = io.StringIO()
         stderr_buffer = io.StringIO()
         payload = {

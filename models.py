@@ -1,4 +1,4 @@
-"""Public Pydantic models for the DebugEnviornment environment."""
+"""Public Pydantic models for the DebugEnvironment environment."""
 
 from pydantic import BaseModel, Field
 
@@ -59,7 +59,7 @@ class DebugRuntimeState(BaseModel):
     status: str = Field(default="ready", description="Debugger execution status")
 
 
-class DebugEnviornmentAction(Action):
+class DebugEnvironmentAction(Action):
     """PDB-like action command."""
 
     command: str = Field(
@@ -72,7 +72,7 @@ class DebugEnviornmentAction(Action):
     )
 
 
-class DebugEnviornmentObservation(Observation):
+class DebugEnvironmentObservation(Observation):
     """Observation returned to the agent after each action."""
 
     current_function: DebugFunctionObservation = Field(
@@ -117,7 +117,7 @@ class DebugEnviornmentObservation(Observation):
     )
 
 
-class DebugEnviornmentState(State):
+class DebugEnvironmentState(State):
     """Internal environment state."""
 
     file_path: str = Field(default="", description="Original file path provided to reset")

@@ -1,27 +1,27 @@
-"""Core building blocks for DebugEnviornment."""
+"""Core building blocks for DebugEnvironment."""
 
-from .action_manager import DebugEnviornmentActionManager
+from .action_manager import DebugEnvironmentActionManager
 from .config import (
-    DEFAULT_DEBUG_ENVIORNMENT_CONFIG,
-    DebugEnviornmentConfig,
+    DEFAULT_DEBUG_ENVIRONMENT_CONFIG,
+    DebugEnvironmentConfig,
     ExecutionConfig,
     RewardConfig,
     UiConfig,
 )
-from .observation_manager import DebugEnviornmentObservationManager
-from .program_analyzer import DebugEnviornmentProgramAnalyzer
-from .reward_manager import DebugEnviornmentRewardManager
-from .state_manager import DebugEnviornmentStateManager
+from .observation_manager import DebugEnvironmentObservationManager
+from .program_analyzer import DebugEnvironmentProgramAnalyzer
+from .reward_manager import DebugEnvironmentRewardManager
+from .state_manager import DebugEnvironmentStateManager
 
 __all__ = [
-    "DebugEnviornmentActionManager",
-    "DebugEnviornmentConfig",
-    "DebugEnviornmentObservationManager",
-    "DebugEnviornmentProgramAnalyzer",
-    "DebugEnviornmentRewardManager",
-    "DebugEnviornmentStateManager",
+    "DebugEnvironmentActionManager",
+    "DebugEnvironmentConfig",
+    "DebugEnvironmentObservationManager",
+    "DebugEnvironmentProgramAnalyzer",
+    "DebugEnvironmentRewardManager",
+    "DebugEnvironmentStateManager",
     "ExecutionConfig",
     "RewardConfig",
     "UiConfig",
-    "DEFAULT_DEBUG_ENVIORNMENT_CONFIG",
+    "DEFAULT_DEBUG_ENVIRONMENT_CONFIG",
 ]

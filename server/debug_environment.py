@@ -1,4 +1,4 @@
-"""OpenEnv environment implementation for DebugEnviornment."""
+"""OpenEnv environment implementation for DebugEnvironment."""
 
 from __future__ import annotations
 
@@ -6,39 +6,39 @@ from openenv.core.env_server.interfaces import Environment
 from openenv.core.env_server.types import EnvironmentMetadata
 
 from dbg_env.core import (
-    DEFAULT_DEBUG_ENVIORNMENT_CONFIG,
-    DebugEnviornmentActionManager,
-    DebugEnviornmentConfig,
-    DebugEnviornmentObservationManager,
-    DebugEnviornmentRewardManager,
-    DebugEnviornmentStateManager,
+    DEFAULT_DEBUG_ENVIRONMENT_CONFIG,
+    DebugEnvironmentActionManager,
+    DebugEnvironmentConfig,
+    DebugEnvironmentObservationManager,
+    DebugEnvironmentRewardManager,
+    DebugEnvironmentStateManager,
 )
 from dbg_env.debug_tasks import DebugTaskType
 from dbg_env.models import (
-    DebugEnviornmentAction,
-    DebugEnviornmentObservation,
-    DebugEnviornmentState,
+    DebugEnvironmentAction,
+    DebugEnvironmentObservation,
+    DebugEnvironmentState,
 )
 
 
-class DebugEnviornment(
+class DebugEnvironment(
     Environment[
-        DebugEnviornmentAction,
-        DebugEnviornmentObservation,
-        DebugEnviornmentState,
+        DebugEnvironmentAction,
+        DebugEnvironmentObservation,
+        DebugEnvironmentState,
     ]
 ):
     """Breakpoint-driven Python debugging environment."""
 
     SUPPORTS_CONCURRENT_SESSIONS = False
 
-    def __init__(self, config: DebugEnviornmentConfig | None = None):
+    def __init__(self, config: DebugEnvironmentConfig | None = None):
         super().__init__()
-        self._config = config or DEFAULT_DEBUG_ENVIORNMENT_CONFIG
-        self._action_manager = DebugEnviornmentActionManager()
-        self._state_manager = DebugEnviornmentStateManager(self._config)
-        self._reward_manager = DebugEnviornmentRewardManager(self._config.reward)
-        self._observation_manager = DebugEnviornmentObservationManager()
+        self._config = config or DEFAULT_DEBUG_ENVIRONMENT_CONFIG
+        self._action_manager = DebugEnvironmentActionManager()
+        self._state_manager = DebugEnvironmentStateManager(self._config)
+        self._reward_manager = DebugEnvironmentRewardManager(self._config.reward)
+        self._observation_manager = DebugEnvironmentObservationManager()
 
     def reset(
         self,
@@ -53,7 +53,7 @@ class DebugEnviornment(
         grader: str | DebugTaskType | None = "easy",
         max_steps: int | None = None,
         **_: object,
-    ) -> DebugEnviornmentObservation:
+    ) -> DebugEnvironmentObservation:
         del seed
         self._state_manager.reset(
             file_path=file_path,
@@ -73,10 +73,10 @@ class DebugEnviornment(
 
     def step(
         self,
-        action: DebugEnviornmentAction,
+        action: DebugEnvironmentAction,
         timeout_s: float | None = None,
         **_: object,
-    ) -> DebugEnviornmentObservation:
+    ) -> DebugEnvironmentObservation:
         del timeout_s
         parsed_action = self._action_manager.parse(action.command)
         result = self._state_manager.apply_action(parsed_action)
@@ -100,12 +100,12 @@ class DebugEnviornment(
         )
 
     @property
-    def state(self) -> DebugEnviornmentState:
+    def state(self) -> DebugEnvironmentState:
         return self._state_manager.build_state()
 
     def get_metadata(self) -> EnvironmentMetadata:
         return EnvironmentMetadata(
-            name="DebugEnviornment",
+            name="DebugEnvironment",
             description=(
                 "A breakpoint-driven debugging environment where an agent navigates "
                 "Python execution and submits the hidden bug location."

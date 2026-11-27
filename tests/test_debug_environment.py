@@ -1,4 +1,4 @@
-"""Tests for the DebugEnviornment environment."""
+"""Tests for the DebugEnvironment environment."""
 
 from __future__ import annotations
 
@@ -6,10 +6,10 @@ import textwrap
 
 import pytest
 
-from dbg_env.core.config import DebugEnviornmentConfig, ExecutionConfig
+from dbg_env.core.config import DebugEnvironmentConfig, ExecutionConfig
 from dbg_env.debug_tasks import DebugTaskType, get_debug_task_preset
-from dbg_env.models import DebugEnviornmentAction
-from dbg_env.server.debug_enviornment import DebugEnviornment
+from dbg_env.models import DebugEnvironmentAction
+from dbg_env.server.debug_environment import DebugEnvironment
 from dbg_env.ui.gradio_ui import render_code_view, resolve_preset_task_inputs
 
 
@@ -47,8 +47,8 @@ def sample_program():
     }
 
 
-def _create_env(sample_program, config: DebugEnviornmentConfig | None = None):
-    env = DebugEnviornment(config=config)
+def _create_env(sample_program, config: DebugEnvironmentConfig | None = None):
+    env = DebugEnvironment(config=config)
     initial_observation = env.reset(
         entry_point="main",
         bug_location=sample_program["bug_line"],
@@ -74,7 +74,7 @@ def test_reset_builds_hidden_state_and_initial_observation(sample_program):
 
 
 def test_reset_exposes_expected_and_actual_output(sample_program):
-    env = DebugEnviornment()
+    env = DebugEnvironment()
     try:
         observation = env.reset(
             entry_point="main",
@@ -97,7 +97,7 @@ def test_reset_exposes_expected_and_actual_output(sample_program):
 @pytest.mark.parametrize("task_type", list(DebugTaskType))
 def test_reset_accepts_preset_grader(task_type):
     preset = get_debug_task_preset(task_type)
-    env = DebugEnviornment()
+    env = DebugEnvironment()
     try:
         observation = env.reset(grader=task_type)
         state = env.state
@@ -115,7 +115,7 @@ def test_reset_accepts_preset_grader(task_type):
 
 
 def test_explicit_reset_values_override_preset_defaults(sample_program):
-    env = DebugEnviornment()
+    env = DebugEnvironment()
     try:
         observation = env.reset(
             grader=DebugTaskType.EASY,
@@ -170,22 +170,22 @@ def test_break_continue_print_and_remove_break_work(sample_program):
     env, _ = _create_env(sample_program)
     try:
         break_result = env.step(
-            DebugEnviornmentAction(command=f"break {sample_program['bug_line']}")
+            DebugEnvironmentAction(command=f"break {sample_program['bug_line']}")
         )
         assert break_result.reward == -0.1
         assert env.state.breakpoints == [sample_program["bug_line"]]
 
-        continue_result = env.step(DebugEnviornmentAction(command="continue"))
+        continue_result = env.step(DebugEnvironmentAction(command="continue"))
         assert continue_result.reward == -0.1
         assert continue_result.current_line_number == sample_program["bug_line"]
         assert continue_result.current_function.name == "buggy_divide"
 
-        print_result = env.step(DebugEnviornmentAction(command="print denominator"))
+        print_result = env.step(DebugEnvironmentAction(command="print denominator"))
         assert print_result.reward == -0.1
         assert "denominator = 0" in print_result.last_action_output
 
         remove_result = env.step(
-            DebugEnviornmentAction(command=f"remove_break {sample_program['bug_line']}")
+            DebugEnvironmentAction(command=f"remove_break {sample_program['bug_line']}")
         )
         assert remove_result.reward == 0.0
         assert remove_result.current_breakpoints == []
@@ -211,21 +211,21 @@ def test_step_into_error_trace_is_rewarded_but_return_is_not(sample_program):
     )
     call_line = _line_number(safe_program, "result = child(number)")
     bug_line = _line_number(safe_program, "return doubled")
-    env = DebugEnviornment()
+    env = DebugEnvironment()
     try:
         env.reset(
             entry_point="main",
             bug_location=bug_line,
             source_code=safe_program,
         )
-        env.step(DebugEnviornmentAction(command=f"break {call_line}"))
-        env.step(DebugEnviornmentAction(command="continue"))
+        env.step(DebugEnvironmentAction(command=f"break {call_line}"))
+        env.step(DebugEnvironmentAction(command="continue"))
 
-        step_result = env.step(DebugEnviornmentAction(command="step"))
+        step_result = env.step(DebugEnvironmentAction(command="step"))
         assert step_result.reward == 0.1
         assert step_result.current_function.name == "child"
 
-        return_result = env.step(DebugEnviornmentAction(command="return"))
+        return_result = env.step(DebugEnvironmentAction(command="return"))
         assert return_result.reward == -0.1
         assert return_result.current_function.name == "main"
         assert return_result.done is False
@@ -236,15 +236,15 @@ def test_step_into_error_trace_is_rewarded_but_return_is_not(sample_program):
 def test_restart_preserves_breakpoints(sample_program):
     env, _ = _create_env(sample_program)
     try:
-        env.step(DebugEnviornmentAction(command=f"break {sample_program['bug_line']}"))
-        env.step(DebugEnviornmentAction(command="continue"))
+        env.step(DebugEnvironmentAction(command=f"break {sample_program['bug_line']}"))
+        env.step(DebugEnvironmentAction(command="continue"))
 
-        restart_result = env.step(DebugEnviornmentAction(command="restart"))
+        restart_result = env.step(DebugEnvironmentAction(command="restart"))
         assert restart_result.reward == -0.1
         assert restart_result.current_breakpoints == [sample_program["bug_line"]]
         assert env.state.breakpoints == [sample_program["bug_line"]]
 
-        continue_result = env.step(DebugEnviornmentAction(command="continue"))
+        continue_result = env.step(DebugEnvironmentAction(command="continue"))
         assert continue_result.current_line_number == sample_program["bug_line"]
     finally:
         env.close()
@@ -261,7 +261,7 @@ def test_restart_preserves_breakpoints(sample_program):
 def test_invalid_actions_are_penalized(sample_program, command, expected_message):
     env, _ = _create_env(sample_program)
     try:
-        result = env.step(DebugEnviornmentAction(command=command))
+        result = env.step(DebugEnvironmentAction(command=command))
         assert result.reward == -0.2
         assert result.done is False
         assert expected_message in result.last_action_output
@@ -278,7 +278,7 @@ def test_correct_submission_succeeds(sample_program, target_kind):
             if target_kind == "function"
             else str(sample_program["bug_line"])
         )
-        result = env.step(DebugEnviornmentAction(command=f"submit {target}"))
+        result = env.step(DebugEnvironmentAction(command=f"submit {target}"))
         assert result.reward == 10.0
         assert result.done is True
         assert result.done_reason == "submitted"
@@ -289,7 +289,7 @@ def test_correct_submission_succeeds(sample_program, target_kind):
 def test_incorrect_submission_fails(sample_program):
     env, _ = _create_env(sample_program)
     try:
-        result = env.step(DebugEnviornmentAction(command="submit helper"))
+        result = env.step(DebugEnvironmentAction(command="submit helper"))
         assert result.reward == -5.0
         assert result.done is True
         assert result.done_reason == "submitted"
@@ -300,10 +300,10 @@ def test_incorrect_submission_fails(sample_program):
 def test_program_completion_without_submission_returns_penalty_and_stderr(sample_program):
     env, _ = _create_env(sample_program)
     try:
-        env.step(DebugEnviornmentAction(command=f"break {sample_program['bug_line']}"))
-        env.step(DebugEnviornmentAction(command="continue"))
+        env.step(DebugEnvironmentAction(command=f"break {sample_program['bug_line']}"))
+        env.step(DebugEnvironmentAction(command="continue"))
 
-        result = env.step(DebugEnviornmentAction(command="next"))
+        result = env.step(DebugEnvironmentAction(command="next"))
         assert result.reward == -10.0
         assert result.done is True
         assert result.execution_status == "exception"
@@ -314,13 +314,13 @@ def test_program_completion_without_submission_returns_penalty_and_stderr(sample
 
 
 def test_max_steps_terminates_episode(sample_program):
-    config = DebugEnviornmentConfig(
+    config = DebugEnvironmentConfig(
         execution=ExecutionConfig(max_steps=1),
     )
     env, _ = _create_env(sample_program, config=config)
     try:
         result = env.step(
-            DebugEnviornmentAction(command=f"break {sample_program['bug_line']}")
+            DebugEnvironmentAction(command=f"break {sample_program['bug_line']}")
         )
         assert result.done is True
         assert result.done_reason == "max_steps_reached"
@@ -339,7 +339,7 @@ def test_reset_max_steps_override_terminates_episode(sample_program):
             max_steps=1,
         )
         result = env.step(
-            DebugEnviornmentAction(command=f"break {sample_program['bug_line']}")
+            DebugEnvironmentAction(command=f"break {sample_program['bug_line']}")
         )
         assert result.done is True
         assert result.done_reason == "max_steps_reached"

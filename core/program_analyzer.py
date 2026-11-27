@@ -1,14 +1,14 @@
-"""AST analysis for DebugEnviornment."""
+"""AST analysis for DebugEnvironment."""
 
 from __future__ import annotations
 
 import ast
 
 from dbg_env.core.internal_models import FunctionNodeData, ProgramAnalysisData
-from dbg_env.core.source_manager import DebugEnviornmentSourceManager
+from dbg_env.core.source_manager import DebugEnvironmentSourceManager
 
 
-class DebugEnviornmentProgramAnalyzer:
+class DebugEnvironmentProgramAnalyzer:
     """Builds function graphs and bug-trace annotations."""
 
     def analyze(
@@ -62,7 +62,7 @@ class DebugEnviornmentProgramAnalyzer:
         return ProgramAnalysisData(
             file_path=file_path,
             source_code=source_code,
-            numbered_lines=DebugEnviornmentSourceManager.build_numbered_source(
+            numbered_lines=DebugEnvironmentSourceManager.build_numbered_source(
                 source_code,
             ).splitlines(),
             functions=functions,

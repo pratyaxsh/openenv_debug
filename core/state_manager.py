@@ -1,11 +1,11 @@
-"""State orchestration for DebugEnviornment."""
+"""State orchestration for DebugEnvironment."""
 
 from __future__ import annotations
 
 from uuid import uuid4
 
-from dbg_env.core.config import DebugEnviornmentConfig
-from dbg_env.core.debug_state_handler import DebugEnviornmentDebugStateHandler
+from dbg_env.core.config import DebugEnvironmentConfig
+from dbg_env.core.debug_state_handler import DebugEnvironmentDebugStateHandler
 from dbg_env.core.internal_models import (
     ActionExecutionResult,
     ActionType,
@@ -15,21 +15,21 @@ from dbg_env.core.internal_models import (
     RuntimeCommand,
     RuntimeInputData,
 )
-from dbg_env.core.output_preview import DebugEnviornmentOutputPreviewRunner
-from dbg_env.core.program_analyzer import DebugEnviornmentProgramAnalyzer
-from dbg_env.core.source_manager import DebugEnviornmentSourceManager
+from dbg_env.core.output_preview import DebugEnvironmentOutputPreviewRunner
+from dbg_env.core.program_analyzer import DebugEnvironmentProgramAnalyzer
+from dbg_env.core.source_manager import DebugEnvironmentSourceManager
 from dbg_env.debug_tasks import DebugTaskType, get_debug_task_preset
-from dbg_env.models import DebugEnviornmentState, DebugFunctionNode, DebugRuntimeState
+from dbg_env.models import DebugEnvironmentState, DebugFunctionNode, DebugRuntimeState
 
 
-class DebugEnviornmentStateManager:
+class DebugEnvironmentStateManager:
     """Keeps hidden state, runtime state, and lifecycle transitions."""
 
-    def __init__(self, config: DebugEnviornmentConfig):
+    def __init__(self, config: DebugEnvironmentConfig):
         self._config = config
-        self._source_manager = DebugEnviornmentSourceManager(config.execution)
-        self._program_analyzer = DebugEnviornmentProgramAnalyzer()
-        self._output_preview_runner = DebugEnviornmentOutputPreviewRunner(
+        self._source_manager = DebugEnvironmentSourceManager(config.execution)
+        self._program_analyzer = DebugEnvironmentProgramAnalyzer()
+        self._output_preview_runner = DebugEnvironmentOutputPreviewRunner(
             timeout_seconds=config.execution.command_timeout_seconds,
             max_output_characters=config.execution.max_output_characters,
         )
@@ -46,7 +46,7 @@ class DebugEnviornmentStateManager:
 
         self._analysis: ProgramAnalysisData | None = None
         self._runtime_input: RuntimeInputData | None = None
-        self._session: DebugEnviornmentDebugStateHandler | None = None
+        self._session: DebugEnvironmentDebugStateHandler | None = None
 
     @property
     def analysis(self) -> ProgramAnalysisData | None:
@@ -180,7 +180,7 @@ class DebugEnviornmentStateManager:
         self.done_reason = "max_steps_reached"
         self.last_action_output = "Maximum number of steps reached."
 
-    def build_state(self) -> DebugEnviornmentState:
+    def build_state(self) -> DebugEnvironmentState:
         """Create the serializable state model."""
         runtime_snapshot = self.current_session_snapshot
         pause = runtime_snapshot.pause_snapshot if runtime_snapshot else None
@@ -210,7 +210,7 @@ class DebugEnviornmentStateManager:
             status=self.execution_status,
         )
 
-        return DebugEnviornmentState(
+        return DebugEnvironmentState(
             episode_id=self.episode_id,
             step_count=self.step_count,
             file_path=self._runtime_input.original_file_path if self._runtime_input else "",
@@ -438,8 +438,8 @@ class DebugEnviornmentStateManager:
     def _build_session(
         self,
         runtime_input: RuntimeInputData,
-    ) -> DebugEnviornmentDebugStateHandler:
-        return DebugEnviornmentDebugStateHandler(
+    ) -> DebugEnvironmentDebugStateHandler:
+        return DebugEnvironmentDebugStateHandler(
             target_file=runtime_input.runtime_file_path,
             entry_point=runtime_input.entry_point,
             execution_config=self._config.execution,

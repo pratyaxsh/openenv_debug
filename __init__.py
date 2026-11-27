@@ -1,23 +1,23 @@
-"""Public exports for the DebugEnviornment package."""
+"""Public exports for the DebugEnvironment package."""
 
-from .client import DebugEnviornmentClient
+from .client import DebugEnvironmentClient
 from .debug_tasks import DebugTaskPreset, DebugTaskType, get_debug_task_preset
 from .models import (
-    DebugEnviornmentAction,
-    DebugEnviornmentObservation,
-    DebugEnviornmentState,
+    DebugEnvironmentAction,
+    DebugEnvironmentObservation,
+    DebugEnvironmentState,
     DebugFunctionNode,
     DebugFunctionObservation,
     DebugRuntimeState,
 )
 
 __all__ = [
-    "DebugEnviornmentAction",
-    "DebugEnviornmentObservation",
-    "DebugEnviornmentClient",
+    "DebugEnvironmentAction",
+    "DebugEnvironmentObservation",
+    "DebugEnvironmentClient",
     "DebugTaskPreset",
     "DebugTaskType",
-    "DebugEnviornmentState",
+    "DebugEnvironmentState",
     "DebugFunctionNode",
     "DebugFunctionObservation",
     "DebugRuntimeState",

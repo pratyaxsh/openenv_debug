@@ -1,5 +1,5 @@
 """
-Inference script for DebugEnviornment.
+Inference script for DebugEnvironment.
 
 MANDATORY
 - Configure model access with:
@@ -39,12 +39,12 @@ from typing import Optional
 from openai import OpenAI
 
 from dbg_env import (
-    DebugEnviornmentAction,
-    DebugEnviornmentClient,
-    DebugEnviornmentObservation,
+    DebugEnvironmentAction,
+    DebugEnvironmentClient,
+    DebugEnvironmentObservation,
     DebugTaskType,
 )
-from dbg_env.core.action_manager import DebugEnviornmentActionManager
+from dbg_env.core.action_manager import DebugEnvironmentActionManager
 
 
 def load_env_file(env_path: str = ".env") -> None:
@@ -70,13 +70,13 @@ API_KEY = os.getenv("HF_TOKEN") or os.getenv("API_KEY")
 
 API_BASE_URL = os.getenv("API_BASE_URL") or "https://router.huggingface.co/v1"
 MODEL_NAME = os.getenv("MODEL_NAME") or "Qwen/Qwen2.5-72B-Instruct"
-BENCHMARK = os.getenv("DEBUG_BENCHMARK") or "debug_enviornment"
+BENCHMARK = os.getenv("DEBUG_BENCHMARK") or "debug_environment"
 EPISODE_MAX_STEPS = max(1, int(os.getenv("MAX_STEPS", "15")))
 TEMPERATURE = float(os.getenv("TEMPERATURE", "0.1"))
 DISABLE_LLM = os.getenv("DISABLE_LLM", "0").strip().lower() in {"1", "true", "yes"}
 FORCED_GRADER = os.getenv("TASK_NAME")
 
-_ACTION_MANAGER = DebugEnviornmentActionManager()
+_ACTION_MANAGER = DebugEnvironmentActionManager()
 _RNG = random.SystemRandom()
 _NUMBERED_LINE_PATTERN = re.compile(r"^\s*(\d+)\.\s?(.*)$")
 _JSON_ACTION_PATTERN = re.compile(
@@ -162,16 +162,16 @@ def select_task_type(task_type=None) -> DebugTaskType:
     return _RNG.choice(list(DebugTaskType))
 
 
-async def create_env_client() -> DebugEnviornmentClient:
+async def create_env_client() -> DebugEnvironmentClient:
     if EXPLICIT_ENV_BASE_URL:
-        client = DebugEnviornmentClient(base_url=EXPLICIT_ENV_BASE_URL)
+        client = DebugEnvironmentClient(base_url=EXPLICIT_ENV_BASE_URL)
         await client.connect()
         return client
     if IMAGE_NAME:
-        return await DebugEnviornmentClient.from_docker_image(IMAGE_NAME)
+        return await DebugEnvironmentClient.from_docker_image(IMAGE_NAME)
 
     default_base_url = "http://127.0.0.1:8000"
-    client = DebugEnviornmentClient(base_url=default_base_url)
+    client = DebugEnvironmentClient(base_url=default_base_url)
     await client.connect()
     return client
 
@@ -186,7 +186,7 @@ def build_user_prompt(
     *,
     task_name: str,
     step: int,
-    observation: DebugEnviornmentObservation,
+    observation: DebugEnvironmentObservation,
     history: list[str],
 ) -> str:
     history_block = "\n".join(history[-4:]) if history else "None"
@@ -240,7 +240,7 @@ def get_model_action(
     *,
     task_name: str,
     step: int,
-    observation: DebugEnviornmentObservation,
+    observation: DebugEnvironmentObservation,
     history: list[str],
 ) -> str | None:
     if client is None:
@@ -297,7 +297,7 @@ def extract_valid_action(response_text: str) -> str | None:
 
 
 def choose_fallback_action(
-    observation: DebugEnviornmentObservation,
+    observation: DebugEnvironmentObservation,
 ) -> str:
     if observation.execution_status in {"completed", "exception"}:
         return "restart"
@@ -343,7 +343,7 @@ def _strip_code_fences(text: str) -> str:
 
 
 def _extract_error(
-    observation: DebugEnviornmentObservation,
+    observation: DebugEnvironmentObservation,
     reward: float,
 ) -> str | None:
     message = (observation.last_action_output or "").strip()
@@ -364,7 +364,7 @@ def compute_score(value, min_val, max_val):
     return clamped_score
 
 async def main(task_type=None) -> None:
-    env: DebugEnviornmentClient | None = None
+    env: DebugEnvironmentClient | None = None
     model_client = create_llm_client()
     task_type = select_task_type(task_type)
     task_name = task_type.value
@@ -399,7 +399,7 @@ async def main(task_type=None) -> None:
             if action is None:
                 action = choose_fallback_action(observation)
 
-            result = await env.step(DebugEnviornmentAction(command=action))
+            result = await env.step(DebugEnvironmentAction(command=action))
             observation = result.observation
             reward = float(result.reward or 0.0)
             done = bool(result.done)

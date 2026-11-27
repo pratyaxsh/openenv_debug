@@ -1,4 +1,4 @@
-"""Source loading and temporary file handling for DebugEnviornment."""
+"""Source loading and temporary file handling for DebugEnvironment."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from dbg_env.core.config import ExecutionConfig
 from dbg_env.core.internal_models import RuntimeInputData
 
 
-class DebugEnviornmentSourceManager:
+class DebugEnvironmentSourceManager:
     """Loads source code and creates runtime files when needed."""
 
     def __init__(self, execution_config: ExecutionConfig):

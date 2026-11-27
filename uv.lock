@@ -1599,7 +1599,7 @@ core = [
 ]
 
 [[package]]
-name = "openenv-debug-enviornment"
+name = "openenv-debug-environment"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [

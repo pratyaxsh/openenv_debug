@@ -1,4 +1,4 @@
-"""Config objects for the DebugEnviornment environment."""
+"""Config objects for the DebugEnvironment environment."""
 
 from dataclasses import dataclass
 
@@ -22,7 +22,7 @@ class ExecutionConfig:
 
     max_steps: int = 15
     command_timeout_seconds: float = 5.0
-    temp_source_prefix: str = "debug_enviornment_"
+    temp_source_prefix: str = "debug_environment_"
     temp_source_suffix: str = ".py"
     max_output_characters: int = 12000
     namespace_item_limit: int = 50
@@ -52,7 +52,7 @@ class UiConfig:
 
 
 @dataclass(frozen=True)
-class DebugEnviornmentConfig:
+class DebugEnvironmentConfig:
     """Top-level environment config."""
 
     reward: RewardConfig = RewardConfig()
@@ -60,4 +60,4 @@ class DebugEnviornmentConfig:
     ui: UiConfig = UiConfig()
 
 
-DEFAULT_DEBUG_ENVIORNMENT_CONFIG = DebugEnviornmentConfig()
+DEFAULT_DEBUG_ENVIRONMENT_CONFIG = DebugEnvironmentConfig()

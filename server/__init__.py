@@ -1,5 +1,5 @@
-"""Server exports for DebugEnviornment."""
+"""Server exports for DebugEnvironment."""
 
-from .debug_enviornment import DebugEnviornment
+from .debug_environment import DebugEnvironment
 
-__all__ = ["DebugEnviornment"]
+__all__ = ["DebugEnvironment"]

@@ -1,25 +1,25 @@
-"""Observation construction for DebugEnviornment."""
+"""Observation construction for DebugEnvironment."""
 
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from dbg_env.models import DebugEnviornmentObservation, DebugFunctionObservation
+from dbg_env.models import DebugEnvironmentObservation, DebugFunctionObservation
 
 if TYPE_CHECKING:
-    from dbg_env.core.state_manager import DebugEnviornmentStateManager
+    from dbg_env.core.state_manager import DebugEnvironmentStateManager
 
 
-class DebugEnviornmentObservationManager:
+class DebugEnvironmentObservationManager:
     """Builds public observations from internal state."""
 
     def build(
         self,
-        state_manager: "DebugEnviornmentStateManager",
+        state_manager: "DebugEnvironmentStateManager",
         *,
         reward: float | None,
         done: bool,
-    ) -> DebugEnviornmentObservation:
+    ) -> DebugEnvironmentObservation:
         """Create the current public observation."""
         analysis = state_manager.analysis
         snapshot = state_manager.current_session_snapshot
@@ -52,7 +52,7 @@ class DebugEnviornmentObservationManager:
 
         stdout = snapshot.stdout if snapshot else ""
         stderr = snapshot.stderr if snapshot else ""
-        observation = DebugEnviornmentObservation(
+        observation = DebugEnvironmentObservation(
             current_function=current_function,
             current_line_number=current_line,
             called_functions_docstrings=called_docstrings,

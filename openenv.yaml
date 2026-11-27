@@ -1,5 +1,5 @@
 spec_version: 1
-name: debug_enviornment
+name: debug_environment
 type: space
 runtime: fastapi
 app: dbg_env.server.app:app
@@ -10,18 +10,18 @@ tasks:
     max_steps: 15
     grader:
       type: llm
-      prompt_template: "Score the negotiation trajectory 0.0 to 1.0..."
+      prompt_template: "Score the debugging trajectory 0.0 to 1.0..."
 
   - id: medium
     difficulty: medium
     max_steps: 15
     grader:
       type: llm
-      prompt_template: "Score the negotiation trajectory 0.0 to 1.0..."
+      prompt_template: "Score the debugging trajectory 0.0 to 1.0..."
 
   - id: hard
     difficulty: hard
     max_steps: 15
     grader:
       type: llm
-      prompt_template: "Score the negotiation trajectory 0.0 to 1.0..."
+      prompt_template: "Score the debugging trajectory 0.0 to 1.0..."

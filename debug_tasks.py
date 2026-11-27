@@ -1,4 +1,4 @@
-"""Preset debugging tasks for DebugEnviornment."""
+"""Preset debugging tasks for DebugEnvironment."""
 
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 ---
-title: DebugEnviornment
+title: DebugEnvironment
 emoji: 🐞
 sdk: docker
 pinned: false
@@ -9,9 +9,9 @@ tags:
   - openenv
 ---
 
-# DebugEnviornment
+# DebugEnvironment
 
-`DebugEnviornment` is a breakpoint-driven OpenEnv environment for debugging Python
+`DebugEnvironment` is a breakpoint-driven OpenEnv environment for debugging Python
 programs. The agent receives local function context, stdout/stderr, a reset-time
 actual-output preview, an optional expected-output hint, and debugger feedback
 while interacting through PDB-like commands such as `step`, `continue`, `break
@@ -82,7 +82,8 @@ difficulty:
   pricing stages interact, so the agent has to reason across a longer chain of
   helper functions before the real fault becomes clear. The bug sits deeper in
   the logic, and the explanation usually has to connect more steps between the
-  observed output and the underlying mistake. It has to find the bug with `round` which behaves differently for python
+  observed output and the underlying mistake. The bug comes from Python's
+  `round`, which uses banker's rounding (round half to even).
 
 In other words, the tasks do not just get harder because the files are longer.
 They get harder because the causal distance between symptom and bug grows. As
@@ -96,21 +97,21 @@ Use the async client and pass the program inputs through `reset()`:
 ```python
 import asyncio
 
-from dbg_env import DebugEnviornmentAction, DebugEnviornmentClient, DebugTaskType
+from dbg_env import DebugEnvironmentAction, DebugEnvironmentClient, DebugTaskType
 
 
 async def main() -> None:
-    async with DebugEnviornmentClient(base_url="http://localhost:8000") as env:
+    async with DebugEnvironmentClient(base_url="http://localhost:8000") as env:
         reset_result = await env.reset(
             grader=DebugTaskType.EASY,
         )
         print(reset_result.observation.current_function.numbered_source)
         print(reset_result.observation.actual_output)
 
-        step_result = await env.step(DebugEnviornmentAction(command="break 14"))
+        step_result = await env.step(DebugEnvironmentAction(command="break 14"))
         print(step_result.observation.last_action_output)
 
-        continue_result = await env.step(DebugEnviornmentAction(command="continue"))
+        continue_result = await env.step(DebugEnvironmentAction(command="continue"))
         print(continue_result.observation.current_line_number)
         print(continue_result.observation.stderr)
 
@@ -122,19 +123,13 @@ asyncio.run(main())
 Before using the environment, you need to build the Docker image:
 
 ```bash
-docker build -t debug-enviornment-env:latest -f Dockerfile .
-```
-
-Or use the local helper script:
-
-```bash
-./build_local_image.sh
+docker build -t debug-environment-env:latest -f Dockerfile .
 ```
 
 Or use the OpenEnv CLI from the environment root:
 
 ```bash
-openenv build -t debug-enviornment-env
+openenv build -t debug-environment-env
 ```
 
 ## Local Setup With UV
@@ -237,21 +232,27 @@ uv run pytest
 uv run openenv validate
 ```
 
-The repository is organized around separate managers for actions, state,
-observations, rewards, AST analysis, runtime debugging, and UI helpers so the
-environment is easy to extend.
-dbg_env/
-├── .dockerignore         # Docker build exclusions
-├── Dockerfile            # Container image definition
-├── __init__.py            # Module exports
-├── README.md              # This file
-├── openenv.yaml           # OpenEnv manifest
-├── pyproject.toml         # Project metadata and dependencies
-├── uv.lock                # Locked dependencies (generated)
-├── client.py              # DbgEnv client
-├── models.py              # Action and Observation models
-└── server/
-    ├── __init__.py        # Server module exports
-    ├── dbg_env_environment.py  # Core environment logic
-    └── app.py             # FastAPI application (HTTP + WebSocket endpoints)
+## Project Structure
+
+The code is split into managers for actions, state, observations, rewards, AST
+analysis, runtime debugging, and UI, so the environment is easy to extend.
+
+```
+openenv_debug/            # installed as the `dbg_env` package
+├── Dockerfile            # Container image (OpenEnv base image)
+├── openenv.yaml          # OpenEnv manifest
+├── pyproject.toml        # Package metadata and dependencies
+├── __init__.py           # Package exports
+├── client.py             # Async WebSocket client
+├── models.py             # Action, Observation and State models
+├── debug_tasks.py        # Preset task definitions
+├── inference.py          # LLM / heuristic agent runner
+├── core/                 # Action, state, observation, reward managers,
+│                         # AST analyzer and bdb-based debugger runtime
+├── server/
+│   ├── app.py            # FastAPI app (HTTP + WebSocket)
+│   └── debug_environment.py  # OpenEnv environment class
+├── tasks/files/          # easy.py, medium.py, hard.py buggy programs
+├── ui/gradio_ui.py       # Custom Gradio tab at /web
+└── tests/                # pytest tests
 ```

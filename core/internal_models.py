@@ -1,4 +1,4 @@
-"""Internal dataclasses and enums used by the DebugEnviornment core."""
+"""Internal dataclasses and enums used by the DebugEnvironment core."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Async client for interacting with DebugEnviornment servers."""
+"""Async client for interacting with DebugEnvironment servers."""
 
 from typing import Any
 
@@ -6,30 +6,30 @@ from openenv.core import EnvClient
 from openenv.core.client_types import StepResult
 
 from dbg_env.models import (
-    DebugEnviornmentAction,
-    DebugEnviornmentObservation,
-    DebugEnviornmentState,
+    DebugEnvironmentAction,
+    DebugEnvironmentObservation,
+    DebugEnvironmentState,
 )
 
 
-class DebugEnviornmentClient(
+class DebugEnvironmentClient(
     EnvClient[
-        DebugEnviornmentAction,
-        DebugEnviornmentObservation,
-        DebugEnviornmentState,
+        DebugEnvironmentAction,
+        DebugEnvironmentObservation,
+        DebugEnvironmentState,
     ]
 ):
-    """WebSocket client for the DebugEnviornment OpenEnv server."""
+    """WebSocket client for the DebugEnvironment OpenEnv server."""
 
-    def _step_payload(self, action: DebugEnviornmentAction) -> dict[str, Any]:
+    def _step_payload(self, action: DebugEnvironmentAction) -> dict[str, Any]:
         return action.model_dump(exclude={"metadata"})
 
     def _parse_result(
         self,
         payload: dict[str, Any],
-    ) -> StepResult[DebugEnviornmentObservation]:
+    ) -> StepResult[DebugEnvironmentObservation]:
         obs_data = payload.get("observation", {})
-        observation = DebugEnviornmentObservation(
+        observation = DebugEnvironmentObservation(
             current_function=obs_data.get("current_function", {}),
             current_line_number=obs_data.get("current_line_number", 0),
             called_functions_docstrings=obs_data.get(
@@ -54,5 +54,5 @@ class DebugEnviornmentClient(
             done=payload.get("done", False),
         )
 
-    def _parse_state(self, payload: dict[str, Any]) -> DebugEnviornmentState:
-        return DebugEnviornmentState(**payload)
+    def _parse_state(self, payload: dict[str, Any]) -> DebugEnvironmentState:
+        return DebugEnvironmentState(**payload)
